@@ -147,29 +147,38 @@ public class MockCatalogService implements CatalogService {
   @Override
   public Mono<ProductPage> getProducts(
     String tag,
+    String keyword,
     String order,
+    Integer minPrice,
+    Integer maxPrice,
     int page,
     int size
   ) {
+    String kw = keyword == null ? "" : keyword.trim().toLowerCase();
+
+    Comparator<Product> byName = Comparator.comparing(Product::getName);
+    Comparator<Product> comparator = switch (order == null ? "" : order) {
+      case "price_asc" -> Comparator.comparingInt(Product::getPrice).thenComparing(byName);
+      case "price_desc" -> Comparator.comparingInt(Product::getPrice).reversed().thenComparing(byName);
+      default -> byName;
+    };
+
     List<Product> productList = this.products.values()
       .stream()
-      .sorted(Comparator.comparing(Product::getName))
-      .filter(product -> tag.isBlank() || product.hasTag(tag))
+      .filter(product -> tag == null || tag.isBlank() || product.hasTag(tag))
+      .filter(product -> kw.isEmpty() ||
+        product.getName().toLowerCase().contains(kw) ||
+        product.getDescription().toLowerCase().contains(kw))
+      .filter(product -> minPrice == null || product.getPrice() >= minPrice)
+      .filter(product -> maxPrice == null || product.getPrice() <= maxPrice)
+      .sorted(comparator)
       .collect(Collectors.toList());
 
-    int end = page * size;
-
-    if (end > productList.size()) {
-      end = productList.size();
-    }
+    int start = Math.min(Math.max(page - 1, 0) * size, productList.size());
+    int end = Math.min(start + size, productList.size());
 
     return Mono.just(
-      new ProductPage(
-        page,
-        size,
-        productList.size(),
-        productList.subList((page - 1) * size, end)
-      )
+      new ProductPage(page, size, productList.size(), productList.subList(start, end))
     );
   }
 
@@ -181,40 +190,5 @@ public class MockCatalogService implements CatalogService {
   @Override
   public Flux<ProductTag> getTags() {
     return Flux.fromIterable(this.tags.values());
-  }
-
-  @Override
-  public Mono<ProductPage> catalogSearch(String keyword, int page, int size) {
-    List<Product> matchingProducts = this.products.values()
-      .stream()
-      .filter(product -> {
-        if (keyword == null || keyword.isBlank()) {
-          return true;
-        }
-        String lowerKeyword = keyword.toLowerCase();
-        return product.getName().toLowerCase().contains(lowerKeyword) ||
-               product.getDescription().toLowerCase().contains(lowerKeyword);
-      })
-      .sorted(Comparator.comparing(Product::getName))
-      .collect(Collectors.toList());
-
-    int start = (page - 1) * size;
-    int end = page * size;
-
-    if (start >= matchingProducts.size()) {
-      start = matchingProducts.size();
-    }
-    if (end > matchingProducts.size()) {
-      end = matchingProducts.size();
-    }
-
-    return Mono.just(
-      new ProductPage(
-        page,
-        size,
-        matchingProducts.size(),
-        matchingProducts.subList(start, end)
-      )
-    );
   }
 }

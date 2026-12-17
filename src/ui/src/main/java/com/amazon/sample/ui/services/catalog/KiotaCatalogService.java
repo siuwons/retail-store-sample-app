@@ -42,7 +42,10 @@ public class KiotaCatalogService implements CatalogService {
   @Override
   public Mono<ProductPage> getProducts(
     String tag,
+    String keyword,
     String order,
+    Integer minPrice,
+    Integer maxPrice,
     int page,
     int size
   ) {
@@ -51,6 +54,9 @@ public class KiotaCatalogService implements CatalogService {
         .size()
         .get(getRequestConfiguration -> {
           getRequestConfiguration.queryParameters.tags = tag;
+          getRequestConfiguration.queryParameters.q = keyword;
+          getRequestConfiguration.queryParameters.minPrice = minPrice;
+          getRequestConfiguration.queryParameters.maxPrice = maxPrice;
         })
     );
 
@@ -62,6 +68,9 @@ public class KiotaCatalogService implements CatalogService {
           getRequestConfiguration.queryParameters.page = page;
           getRequestConfiguration.queryParameters.size = size;
           getRequestConfiguration.queryParameters.tags = tag;
+          getRequestConfiguration.queryParameters.q = keyword;
+          getRequestConfiguration.queryParameters.minPrice = minPrice;
+          getRequestConfiguration.queryParameters.maxPrice = maxPrice;
         })
     )
       .map(mapper::product)
@@ -82,20 +91,4 @@ public class KiotaCatalogService implements CatalogService {
       mapper::tag
     );
   }
-
-  @Override
-  public Mono<ProductPage> catalogSearch(String keyword, int page, int size) {
-        return Flux.fromIterable(
-                this.catalogClient.catalog()
-                        .search()
-                        .get(getRequestConfiguration -> {
-                            getRequestConfiguration.queryParameters.keyword = keyword;
-                            getRequestConfiguration.queryParameters.page = page;
-                            getRequestConfiguration.queryParameters.size = size;
-                        })
-                )
-                .map(mapper::product)
-                .collectList()
-                .map(p -> new ProductPage(page, size, p.size(), p));
-    }
 }

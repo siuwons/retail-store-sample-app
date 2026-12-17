@@ -25,9 +25,28 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 public interface CatalogService {
-  Mono<ProductPage> getProducts(String tag, String order, int page, int size);
+  default Mono<ProductPage> getProducts(
+    String tag,
+    String order,
+    int page,
+    int size
+  ) {
+    return getProducts(tag, "", order, null, null, page, size);
+  }
 
-  Mono<ProductPage> catalogSearch(String keyword, int page, int size);
+  /**
+   * Lists products. Blank {@code tag}/{@code keyword} and null prices mean
+   * "no filter"; {@code order} is price_asc, price_desc or anything else for name.
+   */
+  Mono<ProductPage> getProducts(
+    String tag,
+    String keyword,
+    String order,
+    Integer minPrice,
+    Integer maxPrice,
+    int page,
+    int size
+  );
 
   Mono<Product> getProduct(String productId);
 
