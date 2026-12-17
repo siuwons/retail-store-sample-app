@@ -19,6 +19,7 @@
 import { Checkout } from '../models/Checkout';
 import { ExistingOrder, OrdersApi } from '../../clients/orders/api';
 import { IOrdersService } from './IOrdersService';
+import { mapOrderItems } from './mapOrderItems';
 
 export class HttpOrdersService implements IOrdersService {
   private ordersApi: OrdersApi;
@@ -40,7 +41,7 @@ export class HttpOrdersService implements IOrdersService {
           zipCode: checkout.shippingAddress.zip,
           state: checkout.shippingAddress.state,
         },
-        items: checkout.items,
+        items: mapOrderItems(checkout.items),
       })
       .then((value) => {
         return value.body;
