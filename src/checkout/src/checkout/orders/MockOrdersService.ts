@@ -19,6 +19,7 @@
 import { Checkout } from '../models/Checkout';
 import { ExistingOrder } from '../../clients/orders/api';
 import { IOrdersService } from './IOrdersService';
+import { mapOrderItems } from './mapOrderItems';
 import { randomUUID } from 'node:crypto';
 
 export class MockOrdersService implements IOrdersService {
@@ -35,7 +36,7 @@ export class MockOrdersService implements IOrdersService {
         zipCode: checkout.shippingAddress.zip,
         state: checkout.shippingAddress.state,
       },
-      items: checkout.items,
+      items: mapOrderItems(checkout.items),
     };
   }
 }
