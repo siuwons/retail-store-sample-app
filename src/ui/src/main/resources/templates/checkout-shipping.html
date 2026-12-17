@@ -9,177 +9,221 @@
       method="POST"
       id="checkoutForm"
       th:action="@{/checkout}"
+      novalidate
     >
-      <h2 class="text-2xl font-bold mb-6" th:text="#{checkout.shippingaddress}">
+      <h2 class="text-2xl font-bold mb-2" th:text="#{checkout.shippingaddress}">
         Shipping Information
       </h2>
+      <p class="text-sm text-gray-600 mb-6" th:text="#{checkout.error.allrequired}">
+        All fields are required.
+      </p>
+
+      <div
+        id="error-summary"
+        role="alert"
+        tabindex="-1"
+        class="border-l-4 border-red-500 bg-red-50 text-red-700 p-4 rounded mb-6"
+        th:classappend="${!#fields.hasErrors('*')} ? hidden : ''"
+        th:data-one="#{checkout.error.summary.one}"
+        th:data-many="#{checkout.error.summary.many('{n}')}"
+      >
+        <p class="font-bold" id="error-summary-title" th:if="${#fields.hasErrors('*')}"
+           th:text="${#fields.hasGlobalErrors()} ? '' : (${#lists.size(#fields.detailedErrors()) == 1} ? #{checkout.error.summary.one} : #{checkout.error.summary.many(${#lists.size(#fields.detailedErrors())})})"></p>
+        <p class="font-bold" id="error-summary-title" th:unless="${#fields.hasErrors('*')}"></p>
+        <ul class="list-disc ml-5 text-sm" id="error-summary-list">
+          <li th:each="e : ${#fields.detailedErrors()}">
+            <a
+              class="underline"
+              th:href="${e.fieldName == '*' or e.fieldName == null or e.fieldName == ''} ? '#error-summary' : '#' + ${e.fieldName}"
+              th:text="${e.message}"
+              >Error</a
+            >
+          </li>
+        </ul>
+      </div>
 
       <div class="space-y-6">
-        <!-- Name Fields -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label
-              for="firstName"
-              class="block text-sm font-medium text-gray-700 mb-1"
-              >First Name</label
-            >
-            <input
-              type="text"
-              id="firstName"
-              name="firstName"
-              th:value="*{firstName}"
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
-              th:classappend="${#fields.hasErrors('firstName')} ? border-red-500 : ''"
-            />
-            <div
-              class="text-red-500 text-sm"
-              th:if="${#fields.hasErrors('firstName')}"
-              th:errors="*{firstName}"
-            >
-              Validation.
-            </div>
-          </div>
-          <div>
-            <label
-              for="lastName"
-              class="block text-sm font-medium text-gray-700 mb-1"
-              >Last Name</label
-            >
-            <input
-              type="text"
-              id="lastName"
-              name="lastName"
-              th:value="*{lastName}"
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
-              th:classappend="${#fields.hasErrors('lastName')} ? border-red-500 : ''"
-            />
-            <div
-              class="text-red-500 text-sm"
-              th:if="${#fields.hasErrors('lastName')}"
-              th:errors="*{lastName}"
-            >
-              Validation.
-            </div>
-          </div>
+        <div>
+          <label for="firstName" class="block text-sm font-medium text-gray-700 mb-1"
+            >First Name <span aria-hidden="true" class="text-red-600">*</span></label
+          >
+          <input
+            type="text"
+            id="firstName"
+            name="firstName"
+            th:value="*{firstName}"
+            required
+            autocomplete="given-name"
+            
+            data-rule="required"
+            th:data-message="#{checkout.error.firstName}"
+            th:aria-invalid="${#fields.hasErrors('firstName')} ? 'true'"
+            th:aria-describedby="${#fields.hasErrors('firstName')} ? 'firstName-error'"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
+            th:classappend="${#fields.hasErrors('firstName')} ? border-red-500 : ''"
+          />
+          <div
+            id="firstName-error"
+            class="text-red-600 text-sm mt-1 min-h-[1.25rem]"
+            th:text="${#fields.hasErrors('firstName')} ? ${#strings.listJoin(#fields.errors('firstName'), ' ')} : ''"
+          ></div>
         </div>
-
+        <div>
+          <label for="lastName" class="block text-sm font-medium text-gray-700 mb-1"
+            >Last Name <span aria-hidden="true" class="text-red-600">*</span></label
+          >
+          <input
+            type="text"
+            id="lastName"
+            name="lastName"
+            th:value="*{lastName}"
+            required
+            autocomplete="family-name"
+            
+            data-rule="required"
+            th:data-message="#{checkout.error.lastName}"
+            th:aria-invalid="${#fields.hasErrors('lastName')} ? 'true'"
+            th:aria-describedby="${#fields.hasErrors('lastName')} ? 'lastName-error'"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
+            th:classappend="${#fields.hasErrors('lastName')} ? border-red-500 : ''"
+          />
+          <div
+            id="lastName-error"
+            class="text-red-600 text-sm mt-1 min-h-[1.25rem]"
+            th:text="${#fields.hasErrors('lastName')} ? ${#strings.listJoin(#fields.errors('lastName'), ' ')} : ''"
+          ></div>
+        </div>
+        </div>
         <!-- Address Fields -->
         <div>
-          <label
-            for="streetAddress"
-            class="block text-sm font-medium text-gray-700 mb-1"
-            >Street Address</label
+          <label for="address1" class="block text-sm font-medium text-gray-700 mb-1"
+            >Street Address <span aria-hidden="true" class="text-red-600">*</span></label
           >
           <input
             type="text"
             id="address1"
             name="address1"
             th:value="*{address1}"
+            required
+            autocomplete="address-line1"
+            
+            data-rule="required"
+            th:data-message="#{checkout.error.address1}"
+            th:aria-invalid="${#fields.hasErrors('address1')} ? 'true'"
+            th:aria-describedby="${#fields.hasErrors('address1')} ? 'address1-error'"
             class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
             th:classappend="${#fields.hasErrors('address1')} ? border-red-500 : ''"
           />
           <div
-            class="text-red-500 text-sm"
-            th:if="${#fields.hasErrors('address1')}"
-            th:errors="*{address1}"
-          >
-            Validation.
-          </div>
+            id="address1-error"
+            class="text-red-600 text-sm mt-1 min-h-[1.25rem]"
+            th:text="${#fields.hasErrors('address1')} ? ${#strings.listJoin(#fields.errors('address1'), ' ')} : ''"
+          ></div>
         </div>
-
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label
-              for="city"
-              class="block text-sm font-medium text-gray-700 mb-1"
-              >City</label
-            >
-            <input
-              type="text"
-              id="city"
-              name="city"
-              th:value="*{city}"
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
-              th:classappend="${#fields.hasErrors('city')} ? border-red-500 : ''"
-            />
-            <div
-              class="text-red-500 text-sm"
-              th:if="${#fields.hasErrors('city')}"
-              th:errors="*{city}"
-            >
-              Validation.
-            </div>
-          </div>
-          <div>
-            <label
-              for="state"
-              class="block text-sm font-medium text-gray-700 mb-1"
-              >State/Province</label
-            >
-            <input
-              type="text"
-              id="state"
-              name="state"
-              th:value="*{state}"
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
-              th:classappend="${#fields.hasErrors('state')} ? border-red-500 : ''"
-            />
-            <div
-              class="text-red-500 text-sm"
-              th:if="${#fields.hasErrors('state')}"
-              th:errors="*{state}"
-            >
-              Validation.
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label
-              for="zipCode"
-              class="block text-sm font-medium text-gray-700 mb-1"
-              >ZIP</label
-            >
-            <input
-              type="text"
-              id="zipCode"
-              name="zipCode"
-              th:value="*{zipCode}"
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
-              th:classappend="${#fields.hasErrors('zipCode')} ? border-red-500 : ''"
-            />
-            <div
-              class="text-red-500 text-sm"
-              th:if="${#fields.hasErrors('zipCode')}"
-              th:errors="*{zipCode}"
-            >
-              Validation.
-            </div>
-          </div>
-          <div></div>
-        </div>
         <div>
-          <label
-            for="email"
-            class="block text-sm font-medium text-gray-700 mb-1"
-            >E-mail</label
+          <label for="city" class="block text-sm font-medium text-gray-700 mb-1"
+            >City <span aria-hidden="true" class="text-red-600">*</span></label
           >
           <input
             type="text"
+            id="city"
+            name="city"
+            th:value="*{city}"
+            required
+            autocomplete="address-level2"
+            
+            data-rule="required"
+            th:data-message="#{checkout.error.city}"
+            th:aria-invalid="${#fields.hasErrors('city')} ? 'true'"
+            th:aria-describedby="${#fields.hasErrors('city')} ? 'city-error'"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
+            th:classappend="${#fields.hasErrors('city')} ? border-red-500 : ''"
+          />
+          <div
+            id="city-error"
+            class="text-red-600 text-sm mt-1 min-h-[1.25rem]"
+            th:text="${#fields.hasErrors('city')} ? ${#strings.listJoin(#fields.errors('city'), ' ')} : ''"
+          ></div>
+        </div>
+        <div>
+          <label for="state" class="block text-sm font-medium text-gray-700 mb-1"
+            >State/Province <span aria-hidden="true" class="text-red-600">*</span></label
+          >
+          <input
+            type="text"
+            id="state"
+            name="state"
+            th:value="*{state}"
+            required
+            autocomplete="address-level1"
+            
+            data-rule="state"
+            th:data-message="#{checkout.error.state}"
+            th:aria-invalid="${#fields.hasErrors('state')} ? 'true'"
+            th:aria-describedby="${#fields.hasErrors('state')} ? 'state-error'"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
+            th:classappend="${#fields.hasErrors('state')} ? border-red-500 : ''"
+          />
+          <div
+            id="state-error"
+            class="text-red-600 text-sm mt-1 min-h-[1.25rem]"
+            th:text="${#fields.hasErrors('state')} ? ${#strings.listJoin(#fields.errors('state'), ' ')} : ''"
+          ></div>
+        </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label for="zipCode" class="block text-sm font-medium text-gray-700 mb-1"
+            >ZIP <span aria-hidden="true" class="text-red-600">*</span></label
+          >
+          <input
+            type="text"
+            id="zipCode"
+            name="zipCode"
+            th:value="*{zipCode}"
+            required
+            autocomplete="postal-code"
+            inputmode="numeric"
+            data-rule="zip"
+            th:data-message="#{checkout.error.zipCode}"
+            th:aria-invalid="${#fields.hasErrors('zipCode')} ? 'true'"
+            th:aria-describedby="${#fields.hasErrors('zipCode')} ? 'zipCode-error'"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
+            th:classappend="${#fields.hasErrors('zipCode')} ? border-red-500 : ''"
+          />
+          <div
+            id="zipCode-error"
+            class="text-red-600 text-sm mt-1 min-h-[1.25rem]"
+            th:text="${#fields.hasErrors('zipCode')} ? ${#strings.listJoin(#fields.errors('zipCode'), ' ')} : ''"
+          ></div>
+        </div><div></div>
+        </div>
+        <div>
+          <label for="email" class="block text-sm font-medium text-gray-700 mb-1"
+            >E-mail <span aria-hidden="true" class="text-red-600">*</span></label
+          >
+          <input
+            type="email"
             id="email"
             name="email"
             th:value="*{email}"
+            required
+            autocomplete="email"
+            
+            data-rule="email"
+            th:data-message="#{checkout.error.email}"
+            th:aria-invalid="${#fields.hasErrors('email')} ? 'true'"
+            th:aria-describedby="${#fields.hasErrors('email')} ? 'email-error'"
             class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
             th:classappend="${#fields.hasErrors('email')} ? border-red-500 : ''"
           />
           <div
-            class="text-red-500 text-sm"
-            th:if="${#fields.hasErrors('email')}"
-            th:errors="*{email}"
-          >
-            Validation.
-          </div>
+            id="email-error"
+            class="text-red-600 text-sm mt-1 min-h-[1.25rem]"
+            th:text="${#fields.hasErrors('email')} ? ${#strings.listJoin(#fields.errors('email'), ' ')} : ''"
+          ></div>
         </div>
       </div>
 
@@ -194,5 +238,82 @@
         </button>
       </div>
     </form>
+
+    <script>
+      (function () {
+        var form = document.getElementById("checkoutForm");
+        var summary = document.getElementById("error-summary");
+        var title = document.getElementById("error-summary-title");
+        var list = document.getElementById("error-summary-list");
+        var inputs = Array.prototype.slice.call(form.querySelectorAll("input[data-rule]"));
+
+        // Same rules as ShippingAddressRequest; the server stays authoritative.
+        var rules = {
+          required: function (v) { return v.trim() !== ""; },
+          state: function (v) { return /^[A-Z]{2}$/.test(v); },
+          zip: function (v) { return /^[0-9]{5}$/.test(v); },
+          email: function (v) { return /^[^@\s]+@[^@\s]+$/.test(v); },
+        };
+
+        function errEl(input) { return document.getElementById(input.id + "-error"); }
+
+        function check(input) {
+          var ok = rules[input.dataset.rule](input.value);
+          var el = errEl(input);
+          if (ok) {
+            input.removeAttribute("aria-invalid");
+            input.removeAttribute("aria-describedby");
+            input.classList.remove("border-red-500");
+            el.textContent = "";
+          } else {
+            input.setAttribute("aria-invalid", "true");
+            input.setAttribute("aria-describedby", el.id);
+            input.classList.add("border-red-500");
+            el.textContent = input.dataset.message;
+          }
+          return ok;
+        }
+
+        function renderSummary() {
+          var bad = inputs.filter(function (i) { return i.getAttribute("aria-invalid") === "true"; });
+          list.textContent = "";
+          if (!bad.length) { summary.classList.add("hidden"); return bad; }
+          title.textContent = bad.length === 1
+            ? summary.dataset.one
+            : summary.dataset.many.replace("{n}", bad.length);
+          bad.forEach(function (i) {
+            var li = document.createElement("li");
+            var a = document.createElement("a");
+            a.href = "#" + i.id;
+            a.className = "underline";
+            a.textContent = i.dataset.message;
+            li.appendChild(a);
+            list.appendChild(li);
+          });
+          summary.classList.remove("hidden");
+          return bad;
+        }
+
+        inputs.forEach(function (input) {
+          input.addEventListener("blur", function () { check(input); if (!summary.classList.contains("hidden")) renderSummary(); });
+          input.addEventListener("input", function () {
+            if (input.getAttribute("aria-invalid") === "true") { check(input); renderSummary(); }
+          });
+        });
+
+        form.addEventListener("submit", function (e) {
+          inputs.forEach(check);
+          var bad = renderSummary();
+          if (bad.length) {
+            e.preventDefault();
+            bad[0].focus();
+          }
+        });
+
+        // Server-rendered errors: move focus to the first invalid field.
+        var first = form.querySelector("[aria-invalid=true]");
+        if (first) { first.focus(); }
+      })();
+    </script>
   </body>
 </html>

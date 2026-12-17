@@ -97,7 +97,8 @@ public class CheckoutController {
 
     String sessionId = SessionIDUtil.getSessionId(request);
 
-    return this.checkoutService.shipping(sessionId, address).map(c -> {
+    return this.checkoutService.shipping(sessionId, address)
+      .map(c -> {
         String defaultToken = null;
 
         if (c.getShippingOptions().size() > 0) {
@@ -109,6 +110,12 @@ public class CheckoutController {
             request,
             model
           );
+      })
+      .onErrorResume(e -> {
+        // keep the typed values and show a message instead of the error page
+        log.warn("Saving shipping address failed", e);
+        result.reject("checkout.error.backend");
+        return showShipping(shippingAddressRequest, request, model);
       });
   }
 
