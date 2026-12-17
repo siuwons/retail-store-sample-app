@@ -27,6 +27,9 @@ import com.amazon.sample.ui.web.payload.ShippingAddressRequest;
 import com.amazon.sample.ui.web.util.RequiresCommonAttributes;
 import com.amazon.sample.ui.web.util.SessionIDUtil;
 import jakarta.validation.Valid;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.server.reactive.ServerHttpRequest;
@@ -186,7 +189,40 @@ public class CheckoutController {
     return this.checkoutService.submit(sessionId)
       .doOnNext(o -> {
         model.addAttribute("summary", o);
+        if (o.getDeliveryOption() != null) {
+          // shortcut: weekends only, no holiday calendar
+          LocalDate today = LocalDate.now();
+          int days = o.getDeliveryOption().getEstimatedDays();
+          DateTimeFormatter fmt = DateTimeFormatter.ofPattern("MMM d");
+          model.addAttribute("deliveryMinDays", days);
+          model.addAttribute("deliveryMaxDays", days + DELIVERY_WINDOW_DAYS);
+          model.addAttribute(
+            "deliveryFrom",
+            addBusinessDays(today, days).format(fmt)
+          );
+          model.addAttribute(
+            "deliveryTo",
+            addBusinessDays(today, days + DELIVERY_WINDOW_DAYS).format(fmt)
+          );
+        }
       })
       .thenReturn("order");
+  }
+
+  private static final int DELIVERY_WINDOW_DAYS = 2;
+
+  static LocalDate addBusinessDays(LocalDate start, int days) {
+    LocalDate d = start;
+    int added = 0;
+    while (added < days) {
+      d = d.plusDays(1);
+      if (
+        d.getDayOfWeek() != DayOfWeek.SATURDAY &&
+        d.getDayOfWeek() != DayOfWeek.SUNDAY
+      ) {
+        added++;
+      }
+    }
+    return d;
   }
 }

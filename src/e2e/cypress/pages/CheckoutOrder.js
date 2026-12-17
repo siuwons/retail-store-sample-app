@@ -9,6 +9,26 @@ class CheckoutOrder extends Checkout {
     return cy.get("#order-email");
   }
 
+  items() {
+    return cy.get("#order-items");
+  }
+
+  address() {
+    return cy.get("#order-address");
+  }
+
+  delivery() {
+    return cy.get("#order-delivery");
+  }
+
+  copyButton() {
+    return cy.get("#copy-order-id");
+  }
+
+  continueShopping() {
+    return cy.get("#continue-shopping");
+  }
+
   tax() {
     return cy.get("#order-tax");
   }

@@ -39,4 +39,8 @@ public class CheckoutSubmitted {
   private int total;
 
   private List<CheckoutItem> items;
+
+  private ShippingAddress shippingAddress;
+
+  private ShippingOption deliveryOption;
 }
