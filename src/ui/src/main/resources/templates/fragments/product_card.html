@@ -6,7 +6,7 @@
   <a href="#" th:href="@{/catalog/{itemId}(itemId=${product.id})}"
     ><img
       src="https://via.placeholder.com/300"
-      alt="Product 1"
+      th:alt="${product.name}"
       class="w-fit h-fit object-cover rounded-lg"
       th:src="@{/assets/img/products/{itemId}.jpg(itemId=${product.id})}"
   /></a>
@@ -19,21 +19,11 @@
         >Wireless Headphones</a
       >
     </h3>
-    <div class="flex items-center space-x-1">
-      <div
-        class="flex items-center mb-2"
-        role="img"
-        aria-label="2 out of 5 stars"
-      >
-        <i class="fas fa-star text-gray-300"></i>
-        <i class="fas fa-star text-gray-300"></i>
-        <i class="fas fa-star text-gray-300"></i>
-        <i class="fas fa-star text-gray-300"></i>
-        <i class="fas fa-star text-gray-300"></i>
-      </div>
+    <div class="flex items-center space-x-1 mb-2">
+      <div th:replace="~{fragments/stars :: stars(null)}"></div>
     </div>
     <p class="text-gray-600 mb-4 product-price">
-      $<th:block th:text="${product.price}">143.00</th:block>
+      $<th:block th:text="${#numbers.formatInteger(product.price,1,'COMMA')}">143.00</th:block>
     </p>
     <form th:action="@{/cart}" method="POST">
       <input type="hidden" name="productId" th:value="${product.id}" />

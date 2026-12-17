@@ -74,7 +74,7 @@
               >
                 <img
                   src="https://via.placeholder.com/100"
-                  alt="Product"
+                  th:alt="${item.name}"
                   class="w-[80px] h-[80px] rounded"
                   th:src="${'/assets/img/products/'+item.id+'.jpg'}"
                 />
@@ -87,9 +87,9 @@
                   </p>
                 </div>
                 <div class="text-sm text-right">
-                  <p>$<th:block th:text="${item.totalCost}">299</th:block></p>
+                  <p>$<th:block th:text="${#numbers.formatInteger(item.totalCost,1,'COMMA')}">299</th:block></p>
                   <p class="text-gray-500">
-                    $<th:block th:text="${item.price}">299</th:block> each
+                    $<th:block th:text="${#numbers.formatInteger(item.price,1,'COMMA')}">299</th:block> each
                   </p>
                 </div>
               </div>
@@ -101,26 +101,26 @@
             <div class="flex justify-between">
               <span class="text-gray-600">Subtotal</span>
               <span id="order-subtotal"
-                >$<th:block th:text="${summary.subtotal}">299</th:block></span
+                >$<th:block th:text="${#numbers.formatInteger(summary.subtotal,1,'COMMA')}">299</th:block></span
               >
             </div>
             <div class="flex justify-between">
               <span class="text-gray-600">Shipping</span>
               <span id="order-shipping"
-                >$<th:block th:text="${summary.shipping}">299</th:block></span
+                >$<th:block th:text="${#numbers.formatInteger(summary.shipping,1,'COMMA')}">299</th:block></span
               >
             </div>
             <div class="flex justify-between">
               <span class="text-gray-600">Taxes</span>
               <span id="order-tax"
-                >$<th:block th:text="${summary.tax}">299</th:block></span
+                >$<th:block th:text="${#numbers.formatInteger(summary.tax,1,'COMMA')}">299</th:block></span
               >
             </div>
             <div class="border-t pt-3 mt-3 text-base">
               <div class="flex justify-between font-semibold text-gray-800">
                 <span>Total</span>
                 <span id="order-total"
-                  >$<th:block th:text="${summary.total}">299</th:block></span
+                  >$<th:block th:text="${#numbers.formatInteger(summary.total,1,'COMMA')}">299</th:block></span
                 >
               </div>
             </div>
