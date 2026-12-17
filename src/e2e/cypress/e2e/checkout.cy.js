@@ -32,6 +32,13 @@ describe("testing checkout", () => {
 
       checkoutOrder.shipping().should("contain.text", "$10");
       checkoutOrder.tax().should("contain.text", "$5");
+      checkoutOrder.items().should("contain.text", "Quantity: 1");
+      checkoutOrder.items().should("contain.text", "$150");
+      checkoutOrder.address().should("contain.text", "100 Main Street");
+      checkoutOrder.address().should("contain.text", "Anytown, CA 11111");
+      checkoutOrder.delivery().should("contain.text", "Estimated delivery");
+      checkoutOrder.email().should("contain.text", "john_doe@example.com");
+      checkoutOrder.continueShopping().should("have.attr", "href", "/catalog");
       checkoutOrder.subtotal().should("contain.text", "$150");
       checkoutOrder.total().should("contain.text", "$165");
     });

@@ -219,6 +219,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Item'
+        shippingAddress:
+          $ref: '#/components/schemas/ShippingAddress'
+        deliveryOption:
+          $ref: '#/components/schemas/ShippingOption'
         subtotal:
           type: integer
         shipping:

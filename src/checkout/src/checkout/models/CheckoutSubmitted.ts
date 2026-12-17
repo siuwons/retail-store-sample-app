@@ -18,8 +18,16 @@
 
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsInt, IsString, Min, ValidateNested } from 'class-validator';
+import {
+  IsInt,
+  IsOptional,
+  IsString,
+  Min,
+  ValidateNested,
+} from 'class-validator';
 import { Item } from './Item';
+import { ShippingAddress } from './ShippingAddress';
+import { ShippingOption } from './ShippingOption';
 
 export class CheckoutSubmitted {
   @IsString()
@@ -34,6 +42,18 @@ export class CheckoutSubmitted {
   @Type(() => Item)
   @ApiProperty({ type: [Item] })
   items: Item[];
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ShippingAddress)
+  @ApiProperty({ type: ShippingAddress, required: false })
+  shippingAddress?: ShippingAddress;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ShippingOption)
+  @ApiProperty({ type: ShippingOption, required: false })
+  deliveryOption?: ShippingOption;
 
   @IsInt()
   @Min(0)
