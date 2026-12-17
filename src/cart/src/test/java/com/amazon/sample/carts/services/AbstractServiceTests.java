@@ -19,9 +19,15 @@
 package com.amazon.sample.carts.services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.amazon.sample.carts.repositories.CartEntity;
 import com.amazon.sample.carts.repositories.ItemEntity;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import org.junit.jupiter.api.Test;
 
 public abstract class AbstractServiceTests {
@@ -49,6 +55,39 @@ public abstract class AbstractServiceTests {
     assertEquals("1", itemEntity.getItemId());
     assertEquals(1, itemEntity.getQuantity());
     assertEquals(150, itemEntity.getUnitPrice());
+  }
+
+  @Test
+  public void testConcurrentAddsAreNotLost() throws Exception {
+    this.getService().add("conc", "z", 1, 5);
+
+    ExecutorService pool = Executors.newFixedThreadPool(15);
+    List<Future<?>> futures = new ArrayList<>();
+    for (int i = 0; i < 30; i++) {
+      futures.add(pool.submit(() -> this.getService().add("conc", "z", 1, 5)));
+    }
+    for (Future<?> f : futures) {
+      f.get();
+    }
+    pool.shutdown();
+
+    CartEntity cart = this.getService().get("conc");
+    assertEquals(1, cart.getItems().size());
+    assertEquals(31, cart.getItems().get(0).getQuantity());
+    assertEquals(5, cart.getItems().get(0).getUnitPrice());
+  }
+
+  @Test
+  public void testAddQuantityOverflowIsRejected() {
+    this.getService().add("ovf", "b", 1, 100);
+
+    assertThrows(ArithmeticException.class, () ->
+      this.getService().add("ovf", "b", Integer.MAX_VALUE, 100)
+    );
+    assertEquals(
+      1,
+      this.getService().get("ovf").getItems().get(0).getQuantity()
+    );
   }
 
   @Test

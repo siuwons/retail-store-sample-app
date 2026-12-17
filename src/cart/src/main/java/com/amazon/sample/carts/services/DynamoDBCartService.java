@@ -25,6 +25,7 @@ import jakarta.annotation.PostConstruct;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -38,9 +39,13 @@ import software.amazon.awssdk.enhanced.dynamodb.TableSchema;
 import software.amazon.awssdk.enhanced.dynamodb.model.Page;
 import software.amazon.awssdk.enhanced.dynamodb.model.QueryConditional;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
+import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.awssdk.services.dynamodb.model.ConditionalCheckFailedException;
 import software.amazon.awssdk.services.dynamodb.model.DeleteTableRequest;
 import software.amazon.awssdk.services.dynamodb.model.ProjectionType;
 import software.amazon.awssdk.services.dynamodb.model.ResourceNotFoundException;
+import software.amazon.awssdk.services.dynamodb.model.ReturnValue;
+import software.amazon.awssdk.services.dynamodb.model.UpdateItemRequest;
 
 @Slf4j
 public class DynamoDBCartService
@@ -143,22 +148,55 @@ public class DynamoDBCartService
     int quantity,
     int unitPrice
   ) {
-    String hashKey = hashKey(customerId, itemId);
+    // Single atomic UpdateItem: ADD increments server-side, so concurrent adds
+    // cannot overwrite each other. The condition rejects int overflow.
+    try {
+      Map<String, AttributeValue> attrs =
+        this.dynamoDBClient.updateItem(
+            UpdateItemRequest.builder()
+              .tableName(this.tableName)
+              .key(
+                Map.of(
+                  "id",
+                  AttributeValue.fromS(hashKey(customerId, itemId))
+                )
+              )
+              .updateExpression(
+                "SET customerId = :c, itemId = :i, unitPrice = if_not_exists(unitPrice, :p) ADD #q :q"
+              )
+              .conditionExpression("attribute_not_exists(#q) OR #q <= :max")
+              .expressionAttributeNames(Map.of("#q", "quantity"))
+              .expressionAttributeValues(
+                Map.of(
+                  ":c",
+                  AttributeValue.fromS(customerId),
+                  ":i",
+                  AttributeValue.fromS(itemId),
+                  ":p",
+                  AttributeValue.fromN(Integer.toString(unitPrice)),
+                  ":q",
+                  AttributeValue.fromN(Integer.toString(quantity)),
+                  ":max",
+                  AttributeValue.fromN(
+                    Long.toString((long) Integer.MAX_VALUE - quantity)
+                  )
+                )
+              )
+              .returnValues(ReturnValue.ALL_NEW)
+              .build()
+          )
+          .attributes();
 
-    DynamoItemEntity item =
-      this.table.getItem(
-          Key.builder().partitionValue(hashKey(customerId, itemId)).build()
-        );
-
-    if (item != null) {
-      item.setQuantity(item.getQuantity() + quantity);
-    } else {
-      item = new DynamoItemEntity(hashKey, customerId, itemId, 1, unitPrice);
+      return new DynamoItemEntity(
+        attrs.get("id").s(),
+        attrs.get("customerId").s(),
+        attrs.get("itemId").s(),
+        Integer.parseInt(attrs.get("quantity").n()),
+        Integer.parseInt(attrs.get("unitPrice").n())
+      );
+    } catch (ConditionalCheckFailedException e) {
+      throw new ArithmeticException("integer overflow");
     }
-
-    this.table.putItem(item);
-
-    return item;
   }
 
   @Override
