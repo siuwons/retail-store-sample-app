@@ -65,4 +65,45 @@ describe("testing checkout", () => {
       checkoutOrder.total().should("contain.text", "$375");
     });
   });
+
+  describe("address validation", () => {
+    beforeEach(() => {
+      product1.visit();
+      product1.addToCart().click();
+      cart.checkout().click();
+      checkout.visit();
+    });
+
+    it("should show an inline message for an invalid field", () => {
+      cy.get("#state").clear().type("washington").blur();
+      cy.get("#state-error").should(
+        "contain.text",
+        "Enter the 2-letter state code, e.g. CA",
+      );
+      cy.get("#state")
+        .should("have.attr", "aria-invalid", "true")
+        .and("have.attr", "aria-describedby", "state-error");
+
+      cy.get("#state").clear().type("WA").blur();
+      cy.get("#state").should("not.have.attr", "aria-invalid");
+    });
+
+    it("should stay on the form and summarise errors on submit", () => {
+      cy.get("#zipCode").clear().type("abc");
+      cy.get("#email").clear().type("notanemail");
+      cy.get("#checkout-submit").click();
+
+      cy.location("pathname").should("eq", "/checkout");
+      cy.get("#error-summary").should("contain.text", "2 fields need attention");
+      cy.focused().should("have.attr", "id", "zipCode");
+      cy.get("#firstName").should("have.value", "John");
+      cy.get("input[name=token]").should("not.exist");
+    });
+
+    it("should advance with valid data", () => {
+      cy.get("#checkout-submit").click();
+      cy.location("pathname").should("eq", "/checkout");
+      cy.get("input[name=token]").should("exist");
+    });
+  });
 });
