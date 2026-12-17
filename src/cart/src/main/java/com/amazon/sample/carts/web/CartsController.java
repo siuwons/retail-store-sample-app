@@ -23,6 +23,7 @@ import com.amazon.sample.carts.web.api.Cart;
 import com.amazon.sample.carts.web.api.Item;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
@@ -30,6 +31,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -118,7 +120,7 @@ public class CartsController {
   @Operation(summary = "Add an item to a cart", operationId = "addItem")
   public Item addToCart(
     @PathVariable String customerId,
-    @RequestBody Item item
+    @Valid @RequestBody Item item
   ) {
     return Item.from(
       this.service.add(
@@ -151,7 +153,7 @@ public class CartsController {
   @Operation(summary = "Update an item in a cart", operationId = "updateItem")
   public void updateItem(
     @PathVariable String customerId,
-    @RequestBody Item item
+    @Valid @RequestBody Item item
   ) {
     this.service.update(
         customerId,
@@ -159,5 +161,11 @@ public class CartsController {
         item.getQuantity(),
         item.getUnitPrice()
       );
+  }
+
+  @ResponseStatus(HttpStatus.BAD_REQUEST)
+  @ExceptionHandler(ArithmeticException.class)
+  public void handleQuantityOverflow() {
+    // quantity total exceeds the int range
   }
 }

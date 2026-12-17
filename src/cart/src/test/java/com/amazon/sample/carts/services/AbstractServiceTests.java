@@ -19,6 +19,7 @@
 package com.amazon.sample.carts.services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.amazon.sample.carts.repositories.CartEntity;
 import com.amazon.sample.carts.repositories.ItemEntity;
@@ -49,6 +50,19 @@ public abstract class AbstractServiceTests {
     assertEquals("1", itemEntity.getItemId());
     assertEquals(1, itemEntity.getQuantity());
     assertEquals(150, itemEntity.getUnitPrice());
+  }
+
+  @Test
+  public void testAddQuantityOverflowIsRejected() {
+    this.getService().add("ovf", "b", 1, 100);
+
+    assertThrows(ArithmeticException.class, () ->
+      this.getService().add("ovf", "b", Integer.MAX_VALUE, 100)
+    );
+    assertEquals(
+      1,
+      this.getService().get("ovf").getItems().get(0).getQuantity()
+    );
   }
 
   @Test

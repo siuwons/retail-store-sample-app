@@ -151,7 +151,7 @@ public class DynamoDBCartService
         );
 
     if (item != null) {
-      item.setQuantity(item.getQuantity() + quantity);
+      item.setQuantity(Math.addExact(item.getQuantity(), quantity));
     } else {
       item = new DynamoItemEntity(hashKey, customerId, itemId, 1, unitPrice);
     }

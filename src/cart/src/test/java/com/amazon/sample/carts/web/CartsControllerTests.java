@@ -165,4 +165,53 @@ public class CartsControllerTests {
       )
       .andExpect(status().isAccepted());
   }
+
+  @Test
+  void testAddItemRejectsInvalidBody() throws Exception {
+    String[] bodies = {
+      "{}",
+      "{\"itemId\":\"\",\"quantity\":1,\"unitPrice\":1}",
+      "{\"itemId\":\"a\",\"quantity\":0,\"unitPrice\":1}",
+      "{\"itemId\":\"a\",\"quantity\":-3,\"unitPrice\":1}",
+      "{\"itemId\":\"a\",\"quantity\":1,\"unitPrice\":-100}",
+    };
+    for (String body : bodies) {
+      mockMvc
+        .perform(
+          post("/carts/" + EMPTY_CART_ID + "/items")
+            .contentType(MediaType.APPLICATION_JSON_VALUE)
+            .content(body)
+        )
+        .andExpect(status().isBadRequest());
+    }
+    verify(this.service, never()).add(any(), any(), anyInt(), anyInt());
+  }
+
+  @Test
+  void testUpdateItemRejectsNegativeQuantity() throws Exception {
+    mockMvc
+      .perform(
+        patch("/carts/" + POPULATED_CART_ID + "/items")
+          .contentType(MediaType.APPLICATION_JSON_VALUE)
+          .content("{\"itemId\":\"1\",\"quantity\":-3,\"unitPrice\":1}")
+      )
+      .andExpect(status().isBadRequest());
+    verify(this.service, never()).update(any(), any(), anyInt(), anyInt());
+  }
+
+  @Test
+  void testAddItemQuantityOverflowIs400() throws Exception {
+    given(this.service.add("123", "b", Integer.MAX_VALUE, 100)).willThrow(
+      new ArithmeticException("integer overflow")
+    );
+    mockMvc
+      .perform(
+        post("/carts/" + EMPTY_CART_ID + "/items")
+          .contentType(MediaType.APPLICATION_JSON_VALUE)
+          .content(
+            "{\"itemId\":\"b\",\"quantity\":2147483647,\"unitPrice\":100}"
+          )
+      )
+      .andExpect(status().isBadRequest());
+  }
 }
