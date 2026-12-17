@@ -52,6 +52,28 @@ public abstract class AbstractServiceTests {
   }
 
   @Test
+  public void testAddNewItemHonorsQuantity() {
+    ItemEntity added = this.getService().add("q1", "p", 5, 100);
+
+    assertEquals(5, added.getQuantity());
+    assertEquals(
+      5,
+      this.getService().get("q1").getItems().get(0).getQuantity()
+    );
+  }
+
+  @Test
+  public void testAddExistingItemAccumulatesQuantity() {
+    this.getService().add("q2", "p", 5, 100);
+    this.getService().add("q2", "p", 2, 100);
+
+    assertEquals(
+      7,
+      this.getService().get("q2").getItems().get(0).getQuantity()
+    );
+  }
+
+  @Test
   public void testRemoveItem() {
     this.getService().add("234", "1", 1, 150);
 
