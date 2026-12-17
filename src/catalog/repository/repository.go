@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/aws-containers/retail-store-sample-app/catalog/config"
@@ -18,8 +19,8 @@ type Database struct {
 }
 
 type CatalogRepository interface {
-	GetProducts(tags []string, order string, pageNum, pageSize int, ctx context.Context) ([]model.Product, error)
-	CountProducts(tags []string, ctx context.Context) (int, error)
+	GetProducts(tags []string, filter model.ProductFilter, order string, pageNum, pageSize int, ctx context.Context) ([]model.Product, error)
+	CountProducts(tags []string, filter model.ProductFilter, ctx context.Context) (int, error)
 	GetProduct(id string, ctx context.Context) (*model.Product, error)
 	GetTags(ctx context.Context) ([]model.Tag, error)
 }
@@ -120,12 +121,11 @@ func NewRepository(config config.DatabaseConfiguration) (CatalogRepository, erro
 	}, nil
 }
 
-func (db *Database) GetProducts(tags []string, order string, pageNum, pageSize int, ctx context.Context) ([]model.Product, error) {
-	products := []model.Product{}
+// likeEscaper escapes LIKE wildcards using '!' (portable across MySQL and SQLite).
+var likeEscaper = strings.NewReplacer("!", "!!", "%", "!%", "_", "!_")
 
-	query := db.DB.Preload("Tags")
-
-	// Apply tags filter if provided
+// applyFilters adds the tag, keyword and price filters shared by listing and counting.
+func applyFilters(query *gorm.DB, tags []string, filter model.ProductFilter) *gorm.DB {
 	if len(tags) > 0 {
 		query = query.Joins("JOIN product_tags ON product_tags.product_id = products.id").
 			Joins("JOIN tags ON tags.name = product_tags.tag_name").
@@ -133,12 +133,32 @@ func (db *Database) GetProducts(tags []string, order string, pageNum, pageSize i
 			Group("products.id")
 	}
 
+	if kw := strings.TrimSpace(filter.Keyword); kw != "" {
+		like := "%" + likeEscaper.Replace(strings.ToLower(kw)) + "%"
+		query = query.Where("(LOWER(products.name) LIKE ? ESCAPE '!' OR LOWER(products.description) LIKE ? ESCAPE '!')", like, like)
+	}
+
+	if filter.MinPrice > 0 {
+		query = query.Where("products.price >= ?", filter.MinPrice)
+	}
+	if filter.MaxPrice > 0 {
+		query = query.Where("products.price <= ?", filter.MaxPrice)
+	}
+
+	return query
+}
+
+func (db *Database) GetProducts(tags []string, filter model.ProductFilter, order string, pageNum, pageSize int, ctx context.Context) ([]model.Product, error) {
+	products := []model.Product{}
+
+	query := applyFilters(db.DB.Preload("Tags"), tags, filter)
+
 	// Apply ordering
 	switch order {
 	case "price_asc":
-		query = query.Order("price asc")
+		query = query.Order("products.price asc, products.name asc")
 	case "price_desc":
-		query = query.Order("price desc")
+		query = query.Order("products.price desc, products.name asc")
 	default:
 		query = query.Order("products.name asc") // default ordering
 	}
@@ -171,18 +191,10 @@ func (db *Database) GetProduct(id string, ctx context.Context) (*model.Product, 
 	return &product, err
 }
 
-func (db *Database) CountProducts(tags []string, ctx context.Context) (int, error) {
+func (db *Database) CountProducts(tags []string, filter model.ProductFilter, ctx context.Context) (int, error) {
 	var count int64
 
-	query := db.DB.WithContext(ctx).Model(&model.Product{})
-
-	// Apply tags filter if provided
-	if len(tags) > 0 {
-		query = query.Joins("JOIN product_tags ON product_tags.product_id = products.id").
-			Joins("JOIN tags ON tags.name = product_tags.tag_name").
-			Where("tags.name IN ?", tags).
-			Group("products.id")
-	}
+	query := applyFilters(db.DB.WithContext(ctx).Model(&model.Product{}), tags, filter)
 
 	err := query.Count(&count).Error
 	if err != nil {
