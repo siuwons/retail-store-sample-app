@@ -17,13 +17,21 @@
  */
 
 import { Type } from 'class-transformer';
-import { ValidateNested, IsOptional, IsString } from 'class-validator';
+import {
+  ArrayNotEmpty,
+  IsArray,
+  ValidateNested,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 
 import { ShippingAddress } from './ShippingAddress';
 import { ApiProperty } from '@nestjs/swagger';
 import { ItemRequest } from './ItemRequest';
 
 export class CheckoutRequest {
+  @IsArray()
+  @ArrayNotEmpty()
   @ValidateNested({ each: true })
   @Type(() => ItemRequest)
   @ApiProperty({ type: [ItemRequest] })
