@@ -16,7 +16,7 @@
  * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-import { Inject, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { Checkout } from './models/Checkout';
 import { CheckoutRequest } from './models/CheckoutRequest';
 import { IOrdersService } from './orders/IOrdersService';
@@ -72,6 +72,15 @@ export class CheckoutService {
       shippingRates = await this.shippingService.getShippingRates(request);
 
       if (shippingRates) {
+        if (
+          request.deliveryOptionToken &&
+          !shippingRates.rates.some(
+            (r) => r.token == request.deliveryOptionToken,
+          )
+        ) {
+          throw new BadRequestException('Unknown deliveryOptionToken');
+        }
+
         for (let i = 0; i < shippingRates.rates.length; i++) {
           if (shippingRates.rates[i].token == request.deliveryOptionToken) {
             shipping = shippingRates.rates[i].amount;
