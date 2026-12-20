@@ -50,6 +50,10 @@ public class Cart {
     items.removeIf(item -> item.getId().equals(id));
   }
 
+  public void updateItem(String id, int quantity) {
+    items.stream().filter(i -> i.getId().equals(id)).forEach(i -> i.setQuantity(quantity));
+  }
+
   public int getSubtotal() {
     int subtotal = 0;
 

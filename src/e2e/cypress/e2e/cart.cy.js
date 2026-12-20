@@ -31,4 +31,19 @@ describe("testing cart", () => {
 
     cy.url().should("contain", "/checkout");
   });
+
+  it("should change quantity with the stepper", () => {
+    cart.items().first().find(".item-quantity").should("have.value", "1");
+    cart.items().first().find(".qty-increase").click();
+    cart.items().first().find(".item-quantity").should("have.value", "2");
+    cart.items().first().find(".qty-decrease").should("not.be.disabled");
+  });
+
+  it("should remove an item and undo", () => {
+    cart.items().first().find(".remove-item").click();
+    cart.items().should("have.length", 0);
+    cy.get("#browse-gadgets").should("have.attr", "href", "/catalog");
+    cy.get(".cart-undo").click();
+    cart.items().should("have.length", 1);
+  });
 });

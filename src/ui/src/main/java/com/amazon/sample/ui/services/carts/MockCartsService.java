@@ -84,4 +84,15 @@ public class MockCartsService implements CartsService {
 
     return Mono.empty();
   }
+
+  @Override
+  public Mono<Void> updateItem(
+    String sessionId,
+    String productId,
+    int quantity
+  ) {
+    getOrCreate(sessionId).updateItem(productId, quantity);
+
+    return Mono.empty();
+  }
 }

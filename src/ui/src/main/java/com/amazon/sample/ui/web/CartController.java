@@ -24,6 +24,8 @@ import com.amazon.sample.ui.web.util.RequiresCommonAttributes;
 import com.amazon.sample.ui.web.util.SessionIDUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -31,6 +33,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
 import reactor.core.publisher.Mono;
 
 @Controller
@@ -38,6 +42,9 @@ import reactor.core.publisher.Mono;
 @Slf4j
 @RequiresCommonAttributes
 public class CartController {
+
+  private static final int MIN_QUANTITY = 1;
+  private static final int MAX_QUANTITY = 10;
 
   private final CartsService cartsService;
 
@@ -55,7 +62,7 @@ public class CartController {
   }
 
   @PostMapping
-  public Mono<String> add(
+  public Mono<ResponseEntity<Void>> add(
     @ModelAttribute CartChangeRequest addRequest,
     ServerHttpRequest request
   ) {
@@ -65,11 +72,11 @@ public class CartController {
         sessionId,
         addRequest.getProductId(),
         addRequest.getQuantity()
-      ).thenReturn("redirect:/cart");
+      ).thenReturn(redirectOrNoContent(request));
   }
 
   @PostMapping("/remove")
-  public Mono<String> remove(
+  public Mono<ResponseEntity<Void>> remove(
     @ModelAttribute CartChangeRequest addRequest,
     ServerHttpRequest request
   ) {
@@ -78,6 +85,41 @@ public class CartController {
     return this.cartsService.removeItem(
         sessionId,
         addRequest.getProductId()
-      ).thenReturn("redirect:/cart");
+      ).thenReturn(redirectOrNoContent(request));
+  }
+
+  @PostMapping("/update")
+  public Mono<ResponseEntity<Void>> update(
+    @ModelAttribute CartChangeRequest updateRequest,
+    ServerHttpRequest request
+  ) {
+    if (
+      updateRequest.getProductId() == null ||
+      updateRequest.getQuantity() < MIN_QUANTITY ||
+      updateRequest.getQuantity() > MAX_QUANTITY
+    ) {
+      throw new ResponseStatusException(
+        HttpStatus.BAD_REQUEST,
+        "quantity must be between 1 and 10"
+      );
+    }
+
+    String sessionId = SessionIDUtil.getSessionId(request);
+
+    return this.cartsService.updateItem(
+        sessionId,
+        updateRequest.getProductId(),
+        updateRequest.getQuantity()
+      ).thenReturn(redirectOrNoContent(request));
+  }
+
+  // Script-driven calls (Accept: application/json) refresh the page in place,
+  // plain form posts keep the redirect.
+  private ResponseEntity<Void> redirectOrNoContent(ServerHttpRequest request) {
+    return request.getHeaders().getAccept().contains(MediaType.APPLICATION_JSON)
+      ? ResponseEntity.noContent().build()
+      : ResponseEntity.status(HttpStatus.SEE_OTHER)
+        .location(java.net.URI.create("/cart"))
+        .build();
   }
 }

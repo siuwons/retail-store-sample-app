@@ -85,6 +85,27 @@ public class KiotaCartsService implements CartsService {
     return Mono.empty();
   }
 
+  @Override
+  public Mono<Void> updateItem(
+    String sessionId,
+    String productId,
+    int quantity
+  ) {
+    return this.catalogService.getProduct(productId)
+      .map(p -> {
+        var item = new Item();
+        item.setItemId(p.getId());
+        item.setQuantity(quantity);
+        item.setUnitPrice(p.getPrice());
+
+        return item;
+      })
+      .doOnNext(i ->
+        this.cartClient.carts().byCustomerId(sessionId).items().patch(i)
+      )
+      .then();
+  }
+
   private Mono<Cart> createCart(
     com.amazon.sample.ui.client.cart.models.Cart cart
   ) {

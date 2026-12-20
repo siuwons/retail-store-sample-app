@@ -29,4 +29,6 @@ public interface CartsService {
   Mono<Void> addItem(String sessionId, String productId, int quantity);
 
   Mono<Void> removeItem(String sessionId, String productId);
+
+  Mono<Void> updateItem(String sessionId, String productId, int quantity);
 }
