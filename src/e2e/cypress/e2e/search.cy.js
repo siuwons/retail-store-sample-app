@@ -60,7 +60,7 @@ describe("testing catalog search", () => {
       cy.get('input[name="keyword"]').type("xyznonexistent123");
       cy.get('button[type="submit"]').contains("Search").click();
 
-      cy.contains("No gadgets found").should("be.visible");
+      cy.contains("No products match").should("be.visible");
     });
 
     it("should clear search and return to catalog", () => {
