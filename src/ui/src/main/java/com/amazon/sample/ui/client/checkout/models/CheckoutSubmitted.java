@@ -16,6 +16,10 @@ public class CheckoutSubmitted implements AdditionalDataHolder, Parsable {
    */
   private Map<String, Object> additionalData;
   /**
+   * The deliveryOption property
+   */
+  private ShippingOption deliveryOption;
+  /**
    * The email property
    */
   private String email;
@@ -31,6 +35,10 @@ public class CheckoutSubmitted implements AdditionalDataHolder, Parsable {
    * The shipping property
    */
   private Integer shipping;
+  /**
+   * The shippingAddress property
+   */
+  private ShippingAddress shippingAddress;
   /**
    * The subtotal property
    */
@@ -74,6 +82,15 @@ public class CheckoutSubmitted implements AdditionalDataHolder, Parsable {
   }
 
   /**
+   * Gets the deliveryOption property value. The deliveryOption property
+   * @return a {@link ShippingOption}
+   */
+  @jakarta.annotation.Nullable
+  public ShippingOption getDeliveryOption() {
+    return this.deliveryOption;
+  }
+
+  /**
    * Gets the email property value. The email property
    * @return a {@link String}
    */
@@ -97,7 +114,12 @@ public class CheckoutSubmitted implements AdditionalDataHolder, Parsable {
     > deserializerMap = new HashMap<
       String,
       java.util.function.Consumer<ParseNode>
-    >(7);
+    >(9);
+    deserializerMap.put("deliveryOption", n -> {
+      this.setDeliveryOption(
+          n.getObjectValue(ShippingOption::createFromDiscriminatorValue)
+        );
+    });
     deserializerMap.put("email", n -> {
       this.setEmail(n.getStringValue());
     });
@@ -111,6 +133,11 @@ public class CheckoutSubmitted implements AdditionalDataHolder, Parsable {
     });
     deserializerMap.put("shipping", n -> {
       this.setShipping(n.getIntegerValue());
+    });
+    deserializerMap.put("shippingAddress", n -> {
+      this.setShippingAddress(
+          n.getObjectValue(ShippingAddress::createFromDiscriminatorValue)
+        );
     });
     deserializerMap.put("subtotal", n -> {
       this.setSubtotal(n.getIntegerValue());
@@ -152,6 +179,15 @@ public class CheckoutSubmitted implements AdditionalDataHolder, Parsable {
   }
 
   /**
+   * Gets the shippingAddress property value. The shippingAddress property
+   * @return a {@link ShippingAddress}
+   */
+  @jakarta.annotation.Nullable
+  public ShippingAddress getShippingAddress() {
+    return this.shippingAddress;
+  }
+
+  /**
    * Gets the subtotal property value. The subtotal property
    * @return a {@link Integer}
    */
@@ -186,10 +222,12 @@ public class CheckoutSubmitted implements AdditionalDataHolder, Parsable {
     @jakarta.annotation.Nonnull final SerializationWriter writer
   ) {
     Objects.requireNonNull(writer);
+    writer.writeObjectValue("deliveryOption", this.getDeliveryOption());
     writer.writeStringValue("email", this.getEmail());
     writer.writeCollectionOfObjectValues("items", this.getItems());
     writer.writeStringValue("orderId", this.getOrderId());
     writer.writeIntegerValue("shipping", this.getShipping());
+    writer.writeObjectValue("shippingAddress", this.getShippingAddress());
     writer.writeIntegerValue("subtotal", this.getSubtotal());
     writer.writeIntegerValue("tax", this.getTax());
     writer.writeIntegerValue("total", this.getTotal());
@@ -204,6 +242,16 @@ public class CheckoutSubmitted implements AdditionalDataHolder, Parsable {
     @jakarta.annotation.Nullable final Map<String, Object> value
   ) {
     this.additionalData = value;
+  }
+
+  /**
+   * Sets the deliveryOption property value. The deliveryOption property
+   * @param value Value to set for the deliveryOption property.
+   */
+  public void setDeliveryOption(
+    @jakarta.annotation.Nullable final ShippingOption value
+  ) {
+    this.deliveryOption = value;
   }
 
   /**
@@ -238,6 +286,16 @@ public class CheckoutSubmitted implements AdditionalDataHolder, Parsable {
    */
   public void setShipping(@jakarta.annotation.Nullable final Integer value) {
     this.shipping = value;
+  }
+
+  /**
+   * Sets the shippingAddress property value. The shippingAddress property
+   * @param value Value to set for the shippingAddress property.
+   */
+  public void setShippingAddress(
+    @jakarta.annotation.Nullable final ShippingAddress value
+  ) {
+    this.shippingAddress = value;
   }
 
   /**

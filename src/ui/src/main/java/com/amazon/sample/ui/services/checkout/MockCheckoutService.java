@@ -100,7 +100,14 @@ public class MockCheckoutService implements CheckoutService {
           checkout.getTax(),
           checkout.getShipping(),
           checkout.getTotal(),
-          checkout.getItems()
+          checkout.getItems(),
+          checkoutData.shippingAddress,
+          new ShippingOption(
+            "Standard",
+            MOCK_SHIPPING_COST,
+            "standard",
+            MOCK_SHIPPING_DAYS
+          )
         );
       });
   }

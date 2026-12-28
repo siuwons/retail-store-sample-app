@@ -115,6 +115,10 @@ export class CheckoutService {
       orderId: order.id,
       email: checkout.shippingAddress.email,
       items: checkout.items,
+      shippingAddress: checkout.shippingAddress,
+      deliveryOption: checkout.shippingRates?.rates?.find(
+        (r) => r.token === checkout.deliveryOptionToken,
+      ),
       subtotal: checkout.subtotal,
       shipping: checkout.shipping,
       tax: checkout.tax,
