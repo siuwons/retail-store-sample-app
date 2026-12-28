@@ -62,7 +62,7 @@ public class KiotaCheckoutService implements CheckoutService {
   public Mono<Checkout> create(String sessionId) {
     Mono<Cart> cart = cartsService.getCart(sessionId);
 
-    return cart.flatMap(c -> {
+    return cart.filter(c -> !c.getItems().isEmpty()).flatMap(c -> {
       CheckoutRequest request = new CheckoutRequest();
       request.setItems(
         c
