@@ -27,27 +27,27 @@ import lombok.Data;
 public class ShippingAddressRequest {
 
   // Shipping
-  @NotEmpty(message = "First name is required")
+  @NotEmpty(message = "{checkout.error.firstName}")
   private String firstName = "John";
 
-  @NotEmpty(message = "Last name is required")
+  @NotEmpty(message = "{checkout.error.lastName}")
   private String lastName = "Doe";
 
-  @Email(message = "Email invalid")
-  @NotEmpty(message = "Email is required")
+  @Email(message = "{checkout.error.email}")
+  @NotEmpty(message = "{checkout.error.email}")
   private String email = "john_doe@example.com";
 
-  @NotEmpty(message = "Address is required")
+  @NotEmpty(message = "{checkout.error.address1}")
   private String address1 = "100 Main Street";
 
   private String address2;
 
-  @NotEmpty(message = "City is required")
+  @NotEmpty(message = "{checkout.error.city}")
   private String city = "Anytown";
 
-  @Pattern(regexp = "^[0-9]{5}$", message = "Invalid zip code")
+  @Pattern(regexp = "^[0-9]{5}$", message = "{checkout.error.zipCode}")
   private String zipCode = "11111";
 
-  @Pattern(regexp = "^[A-Z]{2}$", message = "Invalid state")
+  @Pattern(regexp = "^[A-Z]{2}$", message = "{checkout.error.state}")
   private String state = "CA";
 }
