@@ -56,3 +56,34 @@ describe("catalog active category, filter chips and empty states", () => {
     cy.get("#catalog-empty").should("contain.text", "Page 99 does not exist");
   });
 });
+
+describe("mobile catalog (375px)", () => {
+  beforeEach(() => cy.viewport(375, 812));
+
+  it("shows category chips, 44px tap targets and no page scroll", () => {
+    cy.visit("/catalog?tag=clothing");
+
+    cy.get(".category-menu a[aria-current='page']").should("have.length", 1);
+    cy.get(".category-menu a").each(($a) => {
+      expect($a[0].getBoundingClientRect().height).to.be.at.least(44);
+    });
+    cy.get(".add-to-cart").each(($b) => {
+      expect($b[0].getBoundingClientRect().height).to.be.at.least(44);
+    });
+    cy.document().then((d) => {
+      expect(d.documentElement.scrollWidth).to.eq(d.documentElement.clientWidth);
+    });
+  });
+
+  it("shows the cart bar only when the cart has items", () => {
+    cy.visit("/catalog");
+    cy.get("#cart-bar").should("not.exist");
+
+    cy.get(".add-to-cart").first().click();
+    cy.visit("/catalog");
+    cy.get("#cart-bar").should("be.visible").and("contain.text", "View Loadout");
+
+    cy.visit("/cart");
+    cy.get("#cart-bar").should("not.exist");
+  });
+});

@@ -2,10 +2,14 @@
 <html
   lang="en"
   xmlns:th="http://www.thymeleaf.org"
-  th:fragment="bare (bareContent)"
+  th:fragment="bare (bareContent, hideCartBar)"
   th:replace="~{fragments/root :: root (~{::body})}"
 >
-  <body class="flex flex-col min-h-screen">
+  <body
+    class="flex flex-col min-h-screen"
+    th:with="showCartBar=${!hideCartBar and cart != null and cart.numItems > 0}"
+    th:classappend="${showCartBar} ? 'pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0'"
+  >
     <th:block th:insert="${bareContent}" />
 
     <!-- Footer -->
@@ -24,7 +28,7 @@
               <li>
                 <a
                   th:href="@{/catalog}"
-                  class="text-gray-400 hover:text-primary-500"
+                  class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 text-gray-400 hover:text-primary-500"
                   th:text="#{nav.catalog}"
                   >Catalog</a
                 >
@@ -32,7 +36,7 @@
               <li>
                 <a
                   href="#"
-                  class="text-gray-400 hover:text-primary-500"
+                  class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 text-gray-400 hover:text-primary-500"
                   th:text="#{nav.about}"
                   >About</a
                 >
@@ -49,7 +53,7 @@
               <li>
                 <a
                   th:href="@{/info}"
-                  class="text-gray-400 hover:text-primary-500"
+                  class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 text-gray-400 hover:text-primary-500"
                   th:text="#{nav.information}"
                   >Information</a
                 >
@@ -57,7 +61,7 @@
               <li>
                 <a
                   th:href="@{/topology}"
-                  class="text-gray-400 hover:text-primary-500"
+                  class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 text-gray-400 hover:text-primary-500"
                   th:text="#{nav.topology}"
                   >Topology</a
                 >
@@ -87,8 +91,29 @@
         </div>
       </div>
     </footer>
+    <!-- Sticky cart bar (mobile only, non-empty cart) -->
+    <div
+      th:if="${showCartBar}"
+      id="cart-bar"
+      class="md:hidden fixed bottom-0 inset-x-0 z-10 bg-white border-t border-gray-200 shadow-lg"
+      style="padding-bottom: env(safe-area-inset-bottom)"
+    >
+      <div class="flex items-center justify-between gap-3 px-4 py-2">
+        <p class="min-w-0 truncate text-sm text-gray-800" aria-live="polite">
+          <span th:text="#{cartbar.items(${cart.numItems})}">2 items</span>,
+          <span class="font-semibold">$<th:block th:text="${cart.subtotal}">10190</th:block></span>
+        </p>
+        <a
+          th:href="@{/cart}"
+          class="shrink-0 inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-4 bg-primary-600 text-white rounded-md hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+          th:text="#{cartbar.view}"
+          >View Loadout</a
+        >
+      </div>
+    </div>
     <!-- Chat trigger button -->
-    <div id="chat-trigger-container" class="fixed bottom-4 right-4 hidden">
+    <!-- shortcut: the chat launcher sits above the cart bar on every mobile page, not only when the bar shows -->
+    <div id="chat-trigger-container" class="fixed bottom-20 md:bottom-4 right-4 hidden">
       <button
         id="chat-trigger"
         class="px-6 py-3 bg-primary-600 text-white rounded-full hover:bg-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 shadow-lg"
