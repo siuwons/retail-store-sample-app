@@ -63,7 +63,10 @@ public class MockCheckoutService implements CheckoutService {
 
     this.checkoutDataMap.put(sessionId, checkoutData);
 
-    return buildCheckout(checkoutData, sessionId);
+    return cartsService
+      .getCart(sessionId)
+      .filter(c -> !c.getItems().isEmpty())
+      .flatMap(c -> buildCheckout(checkoutData, sessionId));
   }
 
   @Override

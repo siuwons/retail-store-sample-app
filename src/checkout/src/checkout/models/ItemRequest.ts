@@ -29,7 +29,7 @@ export class ItemRequest {
   name: string;
 
   @IsInt()
-  @Min(0)
+  @Min(1)
   @ApiProperty({ type: 'integer' })
   quantity: number;
 

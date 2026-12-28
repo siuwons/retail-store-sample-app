@@ -66,10 +66,12 @@ public class CheckoutController {
     model.addAttribute("shippingAddressRequest", shippingAddressRequest);
 
     return this.checkoutService.create(sessionId)
-      .doOnNext(o -> {
+      .map(o -> {
         model.addAttribute("checkout", o);
+        return "checkout-shipping";
       })
-      .thenReturn("checkout-shipping");
+      // create() completes empty when the cart has no items
+      .defaultIfEmpty("redirect:/cart");
   }
 
   @PostMapping
