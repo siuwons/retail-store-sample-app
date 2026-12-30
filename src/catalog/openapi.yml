@@ -28,6 +28,21 @@ paths:
           description: Order of response
           schema:
             type: string
+        - name: q
+          in: query
+          description: Keyword matched against name and description
+          schema:
+            type: string
+        - name: minPrice
+          in: query
+          description: Minimum price (inclusive)
+          schema:
+            type: integer
+        - name: maxPrice
+          in: query
+          description: Maximum price (inclusive)
+          schema:
+            type: integer
         - name: page
           in: query
           description: Page number
@@ -164,6 +179,21 @@ paths:
           description: Tagged products to include
           schema:
             type: string
+        - name: q
+          in: query
+          description: Keyword matched against name and description
+          schema:
+            type: string
+        - name: minPrice
+          in: query
+          description: Minimum price (inclusive)
+          schema:
+            type: integer
+        - name: maxPrice
+          in: query
+          description: Maximum price (inclusive)
+          schema:
+            type: integer
       responses:
         "200":
           description: OK

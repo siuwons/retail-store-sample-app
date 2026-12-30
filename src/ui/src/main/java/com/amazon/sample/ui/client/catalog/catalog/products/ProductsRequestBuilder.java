@@ -39,7 +39,7 @@ public class ProductsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public ProductsRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/catalog/products{?order*,page*,size*,tags*}", pathParameters);
+        super(requestAdapter, "{+baseurl}/catalog/products{?maxPrice*,minPrice*,order*,page*,q*,size*,tags*}", pathParameters);
     }
     /**
      * Instantiates a new {@link ProductsRequestBuilder} and sets the default values.
@@ -47,7 +47,7 @@ public class ProductsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public ProductsRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/catalog/products{?order*,page*,size*,tags*}", rawUrl);
+        super(requestAdapter, "{+baseurl}/catalog/products{?maxPrice*,minPrice*,order*,page*,q*,size*,tags*}", rawUrl);
     }
     /**
      * Get catalog
@@ -113,6 +113,16 @@ public class ProductsRequestBuilder extends BaseRequestBuilder {
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {
         /**
+         * Maximum price (inclusive)
+         */
+        @jakarta.annotation.Nullable
+        public Integer maxPrice;
+        /**
+         * Minimum price (inclusive)
+         */
+        @jakarta.annotation.Nullable
+        public Integer minPrice;
+        /**
          * Order of response
          */
         @jakarta.annotation.Nullable
@@ -122,6 +132,11 @@ public class ProductsRequestBuilder extends BaseRequestBuilder {
          */
         @jakarta.annotation.Nullable
         public Integer page;
+        /**
+         * Keyword matched against name and description
+         */
+        @jakarta.annotation.Nullable
+        public String q;
         /**
          * Page size
          */
@@ -139,8 +154,11 @@ public class ProductsRequestBuilder extends BaseRequestBuilder {
         @jakarta.annotation.Nonnull
         public Map<String, Object> toQueryParameters() {
             final Map<String, Object> allQueryParams = new HashMap();
+            allQueryParams.put("maxPrice", maxPrice);
+            allQueryParams.put("minPrice", minPrice);
             allQueryParams.put("order", order);
             allQueryParams.put("page", page);
+            allQueryParams.put("q", q);
             allQueryParams.put("size", size);
             allQueryParams.put("tags", tags);
             return allQueryParams;

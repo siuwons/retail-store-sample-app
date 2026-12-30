@@ -47,7 +47,10 @@ func NewController(api *api.CatalogAPI) (*Controller, error) {
 // @Accept  json
 // @Produce  json
 // @Param tags query string false "Tagged products to include"
-// @Param order query string false "Order of response"
+// @Param order query string false "Order of response (price_asc, price_desc; default name)"
+// @Param q query string false "Keyword matched against name and description"
+// @Param minPrice query int false "Minimum price (inclusive)"
+// @Param maxPrice query int false "Maximum price (inclusive)"
 // @Param page query int false "Page number"
 // @Param size query int false "Page size"
 // @Success 200 {array} model.Product
@@ -67,6 +70,12 @@ func (c *Controller) GetProducts(ctx *gin.Context) {
 
 	order := ctx.Query("order")
 
+	filter, err := getFilter(ctx)
+	if err != nil {
+		httputil.NewError(ctx, http.StatusBadRequest, err)
+		return
+	}
+
 	page, err := getQueryInt("page", 1, ctx)
 	if err != nil {
 		httputil.NewError(ctx, http.StatusBadRequest, err)
@@ -79,7 +88,7 @@ func (c *Controller) GetProducts(ctx *gin.Context) {
 		return
 	}
 
-	products, err := c.api.GetProducts(tags, order, page, size, ctx.Request.Context())
+	products, err := c.api.GetProducts(tags, filter, order, page, size, ctx.Request.Context())
 	if err != nil {
 		httputil.NewError(ctx, http.StatusNotFound, err)
 		return
@@ -117,6 +126,9 @@ func (c *Controller) GetProduct(ctx *gin.Context) {
 // @Accept  json
 // @Produce  json
 // @Param tags query string false "Tagged products to include"
+// @Param q query string false "Keyword matched against name and description"
+// @Param minPrice query int false "Minimum price (inclusive)"
+// @Param maxPrice query int false "Maximum price (inclusive)"
 // @Success 200 {object} model.CatalogSizeResponse
 // @Failure 400 {object} httputil.HTTPError
 // @Failure 404 {object} httputil.HTTPError
@@ -132,7 +144,13 @@ func (c *Controller) CatalogSize(ctx *gin.Context) {
 		tags = []string{}
 	}
 
-	count, err := c.api.GetSize(tags, ctx.Request.Context())
+	filter, err := getFilter(ctx)
+	if err != nil {
+		httputil.NewError(ctx, http.StatusBadRequest, err)
+		return
+	}
+
+	count, err := c.api.GetSize(tags, filter, ctx.Request.Context())
 	if err != nil {
 		httputil.NewError(ctx, http.StatusNotFound, err)
 		return
@@ -236,6 +254,18 @@ func (c *Controller) ReindexProducts(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{"message": "reindex completed successfully"})
+}
+
+func getFilter(ctx *gin.Context) (model.ProductFilter, error) {
+	minPrice, err := getQueryInt("minPrice", 0, ctx)
+	if err != nil {
+		return model.ProductFilter{}, err
+	}
+	maxPrice, err := getQueryInt("maxPrice", 0, ctx)
+	if err != nil {
+		return model.ProductFilter{}, err
+	}
+	return model.ProductFilter{Keyword: ctx.Query("q"), MinPrice: minPrice, MaxPrice: maxPrice}, nil
 }
 
 func getQueryInt(name string, defaultValue int, ctx *gin.Context) (int, error) {

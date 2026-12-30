@@ -24,6 +24,13 @@ type Product struct {
 	Tags        []Tag  `json:"tags" gorm:"many2many:product_tags;"`
 }
 
+// ProductFilter narrows a product listing. Zero values mean "no filter".
+type ProductFilter struct {
+	Keyword  string
+	MinPrice int
+	MaxPrice int
+}
+
 type CatalogSizeResponse struct {
 	Size int `json:"size"`
 }
