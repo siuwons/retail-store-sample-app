@@ -38,7 +38,7 @@
     <form th:action="@{/cart}" method="POST">
       <input type="hidden" name="productId" th:value="${product.id}" />
       <button
-        class="w-full min-h-[44px] bg-primary-500 text-white py-2 rounded-lg hover:bg-primary-700 transition duration-300 add-to-cart"
+        class="w-full min-h-[44px] md:min-h-0 bg-primary-500 text-white py-2 rounded-lg hover:bg-primary-700 transition duration-300 add-to-cart"
         href="#"
         onclick="this.closest('form').submit();return false;"
       >

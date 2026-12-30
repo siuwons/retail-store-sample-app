@@ -19,16 +19,23 @@
 package com.amazon.sample.ui.web.util;
 
 import com.amazon.sample.ui.services.carts.CartsService;
+import com.amazon.sample.ui.services.carts.model.Cart;
+import java.time.Duration;
+import java.util.ArrayList;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
 @Slf4j
 @ControllerAdvice(annotations = RequiresCommonAttributes.class)
 public class CommonAttributesControllerAdvice {
+
+  private static final Duration CART_TIMEOUT = Duration.ofSeconds(2);
 
   private final CartsService cartsService;
 
@@ -39,18 +46,28 @@ public class CommonAttributesControllerAdvice {
     this.cartsService = cartsService;
   }
 
-  @ModelAttribute("common")
-  public void populateCommon(ServerHttpRequest request, Model model) {
+  // returning the Mono makes WebFlux wait for the cart before the handler runs
+  @ModelAttribute
+  public Mono<Void> populateCommon(ServerHttpRequest request, Model model) {
     model.addAttribute("disableDemoWarnings", disableDemoWarnings);
-    populateCart(request, model);
+    return populateCart(request, model);
   }
 
-  private void populateCart(ServerHttpRequest request, Model model) {
+  private Mono<Void> populateCart(ServerHttpRequest request, Model model) {
     String sessionId = SessionIDUtil.getSessionId(request);
 
-    cartsService
-      .getCart(sessionId)
+    // The carts client blocks, so it runs off the event loop where it can be
+    // timed out. An unavailable cart is shown as an empty one.
+    // shortcut: an abandoned call holds its thread until the HTTP client gives
+    // up (10s); set client timeouts if a slow carts service exhausts the pool.
+    return Mono.defer(() -> cartsService.getCart(sessionId))
+      .subscribeOn(Schedulers.boundedElastic())
+      .timeout(CART_TIMEOUT)
+      .onErrorResume(e -> {
+        log.warn("Cart unavailable: {}", e.toString());
+        return Mono.just(new Cart(new ArrayList<>()));
+      })
       .doOnNext(cart -> model.addAttribute("cart", cart))
-      .subscribe();
+      .then();
   }
 }
