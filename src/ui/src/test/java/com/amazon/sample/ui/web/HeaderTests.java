@@ -27,10 +27,13 @@ import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWeb
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.reactive.server.WebTestClient;
+import org.springframework.web.reactive.function.BodyInserters;
 
 @SpringBootTest
 @AutoConfigureWebTestClient
 class HeaderTests {
+
+  private static final String SESSION = "header-test";
 
   @Autowired
   private WebTestClient client;
@@ -45,6 +48,20 @@ class HeaderTests {
       "menu-catalog true"
     );
     assertMarks("/cart", "go-cart page");
+    // checkout redirects to /cart when the cart is empty (#19)
+    client
+      .post()
+      .uri("/cart")
+      .cookie("SESSIONID", SESSION)
+      .body(
+        BodyInserters.fromFormData(
+          "productId",
+          "d4edfedb-dbe9-4dd9-aae8-009489394955"
+        ).with("quantity", "1")
+      )
+      .exchange()
+      .expectStatus()
+      .is3xxRedirection();
     assertMarks("/checkout", "");
   }
 
@@ -52,6 +69,7 @@ class HeaderTests {
     String html = client
       .get()
       .uri(path)
+      .cookie("SESSIONID", SESSION)
       // without it "/" answers with the ASCII art page meant for curl
       .accept(MediaType.TEXT_HTML)
       .exchange()
