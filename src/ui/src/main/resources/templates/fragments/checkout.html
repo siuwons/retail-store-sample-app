@@ -194,7 +194,7 @@
                   </div>
                   <div
                     class="flex items-center justify-between py-2"
-                    th:if="${shippingDue > 0}"
+                    th:if="${summaryShipping != null or shippingDue > 0}"
                   >
                     <dt class="text-gray-500">Shipping</dt>
                     <dd id="checkout-shipping">
