@@ -22,6 +22,9 @@ import com.amazon.sample.ui.services.carts.CartsService;
 import com.amazon.sample.ui.services.carts.model.Cart;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.server.reactive.ServerHttpRequest;
@@ -29,7 +32,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import reactor.core.publisher.Mono;
-import reactor.core.scheduler.Schedulers;
 
 @Slf4j
 @ControllerAdvice(annotations = RequiresCommonAttributes.class)
@@ -38,6 +40,9 @@ public class CommonAttributesControllerAdvice {
   private static final Duration CART_TIMEOUT = Duration.ofSeconds(2);
 
   private final CartsService cartsService;
+
+  // an abandoned call lives until the HTTP client gives up (10s)
+  private final Executor cartCalls = Executors.newVirtualThreadPerTaskExecutor();
 
   @Value("${retail.ui.disable-demo-warnings}")
   private boolean disableDemoWarnings;
@@ -56,12 +61,17 @@ public class CommonAttributesControllerAdvice {
   private Mono<Void> populateCart(ServerHttpRequest request, Model model) {
     String sessionId = SessionIDUtil.getSessionId(request);
 
-    // The carts client blocks, so it runs off the event loop where it can be
-    // timed out. An unavailable cart is shown as an empty one.
-    // shortcut: an abandoned call holds its thread until the HTTP client gives
-    // up (10s); set client timeouts if a slow carts service exhausts the pool.
-    return Mono.defer(() -> cartsService.getCart(sessionId))
-      .subscribeOn(Schedulers.boundedElastic())
+    // The carts client blocks and ignores cancellation, so it runs on its own
+    // threads. On a Reactor scheduler a timed-out call keeps its thread while
+    // the scheduler hands that thread to the next task (session lookup included).
+    return Mono.fromFuture(
+      () ->
+        CompletableFuture.supplyAsync(
+          () -> cartsService.getCart(sessionId).block(),
+          cartCalls
+        ),
+      true
+    )
       .timeout(CART_TIMEOUT)
       .onErrorResume(e -> {
         log.warn("Cart unavailable: {}", e.toString());
