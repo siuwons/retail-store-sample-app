@@ -23,6 +23,8 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 import com.amazon.sample.ui.services.carts.CartsService;
+import java.time.Duration;
+import java.util.concurrent.locks.LockSupport;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWebTestClient;
@@ -59,9 +61,14 @@ class CartUnavailableTests {
 
   @Test
   void pagesDoNotWaitForHungCarts() {
-    // blocks the calling thread past the client's 5s response timeout
+    // like a socket read: blocks past the test client's 5s response timeout
+    // and ignores the interrupt sent on cancel
     when(cartsService.getCart(anyString())).thenAnswer(i -> {
-      Thread.sleep(30_000);
+      long end = System.nanoTime() + Duration.ofSeconds(8).toNanos();
+      while (System.nanoTime() < end) {
+        LockSupport.parkNanos(10_000_000);
+        Thread.interrupted();
+      }
       return null;
     });
 
