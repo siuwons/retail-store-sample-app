@@ -9,7 +9,7 @@
     <nav class="bg-white">
       <div class="max-w-4xl mx-auto px-4">
         <div class="flex justify-between items-center h-16">
-          <a th:href="@{/}" class="inline-flex items-center min-h-[44px] min-w-[44px]">
+          <a th:href="@{/}" class="inline-flex items-center min-h-[44px] min-w-[44px] md:min-w-0">
             <div class="flex items-center">
               <i class="fas fa-briefcase text-2xl text-primary-500"></i>
               <span
@@ -26,7 +26,7 @@
             <a
               id="menu-home"
               th:href="@{/}"
-              class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] transition duration-300 text-sm"
+              class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] md:min-w-0 transition duration-300 text-sm"
               th:classappend="${menu == 'home'} ? ${on} : ${off}"
               th:text="#{nav.home}"
               >Home</a
@@ -34,7 +34,7 @@
             <a
               id="menu-catalog"
               th:href="@{/catalog}"
-              class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] transition duration-300 text-sm"
+              class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] md:min-w-0 transition duration-300 text-sm"
               th:classappend="${menu == 'catalog' or menu == 'product'} ? ${on} : ${off}"
               th:attr="aria-current=${menu == 'catalog' ? 'page' : (menu == 'product' ? 'true' : null)}"
               th:text="#{nav.catalog}"
