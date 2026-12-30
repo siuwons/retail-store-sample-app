@@ -85,5 +85,8 @@ describe("mobile catalog (375px)", () => {
 
     cy.visit("/cart");
     cy.get("#cart-bar").should("not.exist");
+
+    cy.visit("/checkout");
+    cy.get("#cart-bar").should("not.exist");
   });
 });

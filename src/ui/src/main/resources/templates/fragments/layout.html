@@ -2,7 +2,7 @@
 <html
   xmlns:th="http://www.thymeleaf.org"
   th:fragment="layout (template, menu)"
-  th:replace="~{fragments/bare :: bare (~{::body}, ${menu == 'cart' or menu == 'order'})}"
+  th:replace="~{fragments/bare :: bare (~{::body}, ${menu == 'cart' or menu == 'checkout' or menu == 'order'})}"
 >
   <body>
     <!-- Navigation -->
