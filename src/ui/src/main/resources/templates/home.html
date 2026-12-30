@@ -11,24 +11,29 @@
       <div class="menu-marker bg-transparent">
         <div class="max-w-4xl mx-auto px-4">
           <div class="flex justify-between items-center h-16">
-            <a th:href="@{/}">
+            <a th:href="@{/}" class="inline-flex items-center min-h-[44px] min-w-[44px]">
               <div class="flex items-center">
                 <i class="fas fa-briefcase text-2xl text-white switch"></i>
-                <span class="ml-2 text-xl text-white switch">&nbsp;</span>
+                <span
+                  class="ml-2 text-sm sm:text-xl font-semibold text-white switch"
+                  th:text="#{brand.name}"
+                  >Gadget Repository</span
+                >
               </div>
             </a>
-            <div class="flex items-center space-x-12">
+            <div class="flex items-center space-x-2 sm:space-x-12">
               <a
                 id="menu-home"
                 th:href="@{/}"
-                class="text-white/90 hover:text-white transition duration-300 text-sm switch"
+                aria-current="page"
+                class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-white font-bold underline decoration-2 underline-offset-8 transition duration-300 text-sm switch"
                 th:text="#{nav.home}"
                 >Home</a
               >
               <a
                 id="menu-catalog"
                 th:href="@{/catalog}"
-                class="text-white/90 hover:text-white transition duration-300 text-sm switch"
+                class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-white/90 hover:text-white transition duration-300 text-sm switch"
                 th:text="#{nav.catalog}"
                 >Catalog</a
               >

@@ -12,30 +12,45 @@
           <a th:href="@{/}" class="inline-flex items-center min-h-[44px] min-w-[44px]">
             <div class="flex items-center">
               <i class="fas fa-briefcase text-2xl text-primary-500"></i>
-              <span class="ml-2 text-xl text-gray-800">&nbsp;</span>
+              <span
+                class="ml-2 text-sm sm:text-xl font-semibold text-gray-800"
+                th:text="#{brand.name}"
+                >Gadget Repository</span
+              >
             </div>
           </a>
-          <div class="flex items-center space-x-12">
+          <div
+            class="flex items-center space-x-2 sm:space-x-12"
+            th:with="on='font-bold underline decoration-2 underline-offset-8 text-primary-700', off='hover:text-primary-500'"
+          >
             <a
               id="menu-home"
               th:href="@{/}"
-              class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] hover:text-primary-500 transition duration-300 text-sm"
+              class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] transition duration-300 text-sm"
+              th:classappend="${menu == 'home'} ? ${on} : ${off}"
               th:text="#{nav.home}"
               >Home</a
             >
             <a
               id="menu-catalog"
               th:href="@{/catalog}"
-              class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] hover:text-primary-500 transition duration-300 text-sm"
+              class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] transition duration-300 text-sm"
+              th:classappend="${menu == 'catalog' or menu == 'product'} ? ${on} : ${off}"
+              th:attr="aria-current=${menu == 'catalog' ? 'page' : (menu == 'product' ? 'true' : null)}"
               th:text="#{nav.catalog}"
               >Catalog</a
             >
           </div>
           <!-- Cart Button with Count -->
           <div class="flex items-center">
-            <a th:href="@{/cart}" id="go-cart">
+            <a
+              th:href="@{/cart}"
+              id="go-cart"
+              th:attr="aria-current=${menu == 'cart' ? 'page' : null}"
+            >
               <button
-                class="flex items-center gap-2 p-2 text-gray-700 hover:text-primary-500"
+                class="flex items-center gap-2 p-2"
+                th:classappend="${menu == 'cart'} ? 'border-b-2 border-current text-primary-700' : 'text-gray-700 hover:text-primary-500'"
               >
                 <i class="fas fa-shopping-cart text-lg"></i>
                 <span
