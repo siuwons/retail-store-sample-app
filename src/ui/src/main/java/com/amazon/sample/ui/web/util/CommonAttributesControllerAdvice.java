@@ -20,6 +20,7 @@ package com.amazon.sample.ui.web.util;
 
 import com.amazon.sample.ui.services.carts.CartsService;
 import com.amazon.sample.ui.services.carts.model.Cart;
+import io.opentelemetry.context.Context;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.concurrent.CompletableFuture;
@@ -41,8 +42,11 @@ public class CommonAttributesControllerAdvice {
 
   private final CartsService cartsService;
 
-  // an abandoned call lives until the HTTP client gives up (10s)
-  private final Executor cartCalls = Executors.newVirtualThreadPerTaskExecutor();
+  // taskWrapping carries the trace context over to the call's thread.
+  // An abandoned call lives until the HTTP client gives up (10s).
+  private final Executor cartCalls = Context.taskWrapping(
+    Executors.newVirtualThreadPerTaskExecutor()
+  );
 
   @Value("${retail.ui.disable-demo-warnings}")
   private boolean disableDemoWarnings;
