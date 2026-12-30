@@ -37,4 +37,9 @@ public class Checkout {
   private int total;
 
   private List<ShippingOption> shippingOptions;
+
+  /** Total quantity across all lines, the same number as the cart badge. */
+  public int getItemCount() {
+    return items.stream().mapToInt(CheckoutItem::getQuantity).sum();
+  }
 }

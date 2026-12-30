@@ -21,6 +21,7 @@ package com.amazon.sample.ui.web;
 import com.amazon.sample.ui.services.checkout.CheckoutService;
 import com.amazon.sample.ui.services.checkout.model.Checkout;
 import com.amazon.sample.ui.services.checkout.model.ShippingAddress;
+import com.amazon.sample.ui.services.checkout.model.ShippingOption;
 import com.amazon.sample.ui.web.payload.CheckoutDeliveryMethodRequest;
 import com.amazon.sample.ui.web.payload.PaymentDetailsRequest;
 import com.amazon.sample.ui.web.payload.ShippingAddressRequest;
@@ -30,6 +31,8 @@ import jakarta.validation.Valid;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.server.reactive.ServerHttpRequest;
@@ -108,11 +111,11 @@ public class CheckoutController {
           defaultToken = c.getShippingOptions().get(0).getToken();
         }
         return this.showDelivery(
-            c,
-            new CheckoutDeliveryMethodRequest(defaultToken),
-            request,
-            model
-          );
+          c,
+          new CheckoutDeliveryMethodRequest(defaultToken),
+          request,
+          model
+        );
       })
       .onErrorResume(e -> {
         // keep the typed values and show a message instead of the error page
@@ -134,6 +137,26 @@ public class CheckoutController {
     );
     model.addAttribute("checkout", checkout);
 
+    LocalDate today = LocalDate.now();
+    int shipping = 0;
+    Map<String, DeliveryEstimate> estimates = new HashMap<>();
+    for (ShippingOption option : checkout.getShippingOptions()) {
+      estimates.put(
+        option.getToken(),
+        estimateDelivery(today, option.getEstimatedDays())
+      );
+      if (option.getToken().equals(checkoutDeliveryMethodRequest.getToken())) {
+        shipping = option.getAmount();
+      }
+    }
+    model.addAttribute("deliveryEstimates", estimates);
+    // checkout.total may already include shipping, so add to the parts instead
+    model.addAttribute("summaryShipping", shipping);
+    model.addAttribute(
+      "summaryTotal",
+      checkout.getSubtotal() + Math.max(checkout.getTax(), 0) + shipping
+    );
+
     return "checkout-delivery";
   }
 
@@ -150,18 +173,18 @@ public class CheckoutController {
 
     if (result.hasErrors()) {
       return this.checkoutService.get(sessionId).map(c ->
-          showDelivery(c, checkoutDeliveryMethodRequest, request, model)
-        );
+        showDelivery(c, checkoutDeliveryMethodRequest, request, model)
+      );
     }
 
     model.addAttribute("paymentDetailsRequest", checkoutDeliveryMethodRequest);
 
     return this.checkoutService.delivery(
-        sessionId,
-        checkoutDeliveryMethodRequest.getToken()
-      ).map(c ->
-        this.showPayment(c, new PaymentDetailsRequest(), request, model)
-      );
+      sessionId,
+      checkoutDeliveryMethodRequest.getToken()
+    ).map(c ->
+      this.showPayment(c, new PaymentDetailsRequest(), request, model)
+    );
   }
 
   public String showPayment(
@@ -189,34 +212,38 @@ public class CheckoutController {
 
     if (result.hasErrors()) {
       return this.checkoutService.get(sessionId).map(c ->
-          showPayment(c, paymentDetailsRequest, request, model)
-        );
+        showPayment(c, paymentDetailsRequest, request, model)
+      );
     }
 
     return this.checkoutService.submit(sessionId)
       .doOnNext(o -> {
         model.addAttribute("summary", o);
         if (o.getDeliveryOption() != null) {
-          // shortcut: weekends only, no holiday calendar
-          LocalDate today = LocalDate.now();
           int days = o.getDeliveryOption().getEstimatedDays();
-          DateTimeFormatter fmt = DateTimeFormatter.ofPattern("MMM d");
+          DeliveryEstimate estimate = estimateDelivery(LocalDate.now(), days);
           model.addAttribute("deliveryMinDays", days);
           model.addAttribute("deliveryMaxDays", days + DELIVERY_WINDOW_DAYS);
-          model.addAttribute(
-            "deliveryFrom",
-            addBusinessDays(today, days).format(fmt)
-          );
-          model.addAttribute(
-            "deliveryTo",
-            addBusinessDays(today, days + DELIVERY_WINDOW_DAYS).format(fmt)
-          );
+          model.addAttribute("deliveryFrom", estimate.from());
+          model.addAttribute("deliveryTo", estimate.to());
         }
       })
       .thenReturn("order");
   }
 
   private static final int DELIVERY_WINDOW_DAYS = 2;
+
+  public record DeliveryEstimate(String from, String to) {}
+
+  /** Arrival range shown on the delivery step and the confirmation page. */
+  static DeliveryEstimate estimateDelivery(LocalDate today, int days) {
+    DateTimeFormatter fmt = DateTimeFormatter.ofPattern("MMM d");
+    // shortcut: weekends only, no holiday calendar
+    return new DeliveryEstimate(
+      addBusinessDays(today, days).format(fmt),
+      addBusinessDays(today, days + DELIVERY_WINDOW_DAYS).format(fmt)
+    );
+  }
 
   static LocalDate addBusinessDays(LocalDate start, int days) {
     LocalDate d = start;

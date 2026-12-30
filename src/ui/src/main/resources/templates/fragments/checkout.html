@@ -77,58 +77,188 @@
       <!-- Form Container -->
       <div>
         <div class="grid grid-cols-1 md:grid-cols-5 gap-8">
-          <!-- Existing form - make it span 2 columns -->
-          <div class="md:col-span-3">
-            <th:block th:insert="${template1}" />
-          </div>
-          <!-- Order Summary Column -->
-          <div class="md:col-span-2">
-            <div class="p-6 text-sm bg-gray-100 rounded-lg">
-              <dl>
-                <dt class="text-gray-500">Amount due</dt>
-                <dd class="text-2xl mt-2 mb-4">
-                  $<th:block th:text="${#numbers.formatInteger(checkout.total,1,'COMMA')}">446</th:block>
-                </dd>
-              </dl>
+          <!-- Order Summary Column: first in the DOM so it sits above the form below md -->
+          <div class="md:col-span-2 md:order-last min-w-0">
+            <div
+              id="order-summary"
+              class="p-6 text-sm bg-gray-100 rounded-lg"
+              th:with="due=${summaryTotal ?: checkout.total}, shippingDue=${summaryShipping ?: checkout.shipping}"
+              th:attr="data-base=${checkout.subtotal + (checkout.tax > 0 ? checkout.tax : 0)}"
+            >
+              <details id="summary-details" class="peer">
+                <summary
+                  id="summary-toggle"
+                  class="flex items-center justify-between gap-3 min-h-[44px] cursor-pointer rounded focus:outline-none focus:ring-2 focus:ring-primary-500"
+                >
+                  <span class="font-semibold text-gray-800">
+                    <i
+                      class="fas fa-chevron-down text-xs mr-2"
+                      aria-hidden="true"
+                    ></i>
+                    <th:block
+                      th:text="${checkout.itemCount == 1} ? #{checkout.summary.title.one} : #{checkout.summary.title.many(${checkout.itemCount})}"
+                      >Order summary (2 items)</th:block
+                    >
+                  </span>
+                  <span class="md:hidden text-lg whitespace-nowrap"
+                    >$<span
+                      data-summary="total"
+                      th:text="${#numbers.formatInteger(due,1,'COMMA')}"
+                      >446</span
+                    ></span
+                  >
+                </summary>
+                <div id="summary-items">
+                  <ul class="divide-y divide-gray-200">
+                    <li
+                      class="checkout-item flex items-start gap-3 py-3"
+                      th:each="item : ${checkout.items}"
+                    >
+                      <img
+                        class="w-12 h-12 flex-none rounded bg-gray-200"
+                        alt=""
+                        th:src="@{'/assets/img/products/' + ${item.id} + '.jpg'}"
+                      />
+                      <div class="flex-1 min-w-0">
+                        <p
+                          class="text-gray-800 break-words"
+                          th:text="${item.name}"
+                        >
+                          Luxury Watch
+                        </p>
+                        <p class="text-gray-500">
+                          <th:block th:text="#{field.quantity}"
+                            >Quantity</th:block
+                          >:
+                          <th:block th:text="${item.quantity}">1</th:block>
+                        </p>
+                      </div>
+                      <p class="whitespace-nowrap">
+                        $<th:block
+                          th:text="${#numbers.formatInteger(item.totalCost,1,'COMMA')}"
+                          >299</th:block
+                        >
+                      </p>
+                    </li>
+                  </ul>
+                  <a
+                    id="edit-cart"
+                    th:href="@{/cart}"
+                    class="inline-flex items-center min-h-[44px] underline text-primary-500"
+                    th:text="#{checkout.summary.editcart}"
+                    >Edit cart</a
+                  >
+                </div>
+              </details>
+              <script>
+                if (window.matchMedia("(min-width: 768px)").matches) {
+                  document.getElementById("summary-details").open = true;
+                }
+              </script>
 
-              <dl
-                class="border-t border-gray border-opacity-20 mt-6 pt-2 space-y-2"
-              >
-                <div class="flex items-center justify-between py-2">
-                  <dt class="text-gray-500">Subtotal</dt>
-                  <dd>
-                    $<th:block th:text="${#numbers.formatInteger(checkout.subtotal,1,'COMMA')}">446</th:block>
+              <div class="hidden md:block peer-open:block mt-4">
+                <dl>
+                  <dt class="text-gray-500">Amount due</dt>
+                  <dd class="text-2xl mt-2 mb-4">
+                    $<span
+                      data-summary="total"
+                      th:text="${#numbers.formatInteger(due,1,'COMMA')}"
+                      >446</span
+                    >
                   </dd>
-                </div>
-                <div
-                  class="flex items-center justify-between py-2"
-                  th:if="${checkout.tax > 0}"
+                </dl>
+
+                <dl
+                  class="border-t border-gray border-opacity-20 mt-6 pt-2 space-y-2"
                 >
-                  <dt class="text-gray-500">Taxes</dt>
-                  <dd>$<th:block th:text="${#numbers.formatInteger(checkout.tax,1,'COMMA')}">446</th:block></dd>
-                </div>
-                <div
-                  class="flex items-center justify-between py-2"
-                  th:if="${checkout.shipping > 0}"
-                >
-                  <dt class="text-gray-500">Shipping</dt>
-                  <dd>
-                    $<th:block th:text="${#numbers.formatInteger(checkout.shipping,1,'COMMA')}">446</th:block>
-                  </dd>
-                </div>
-                <div
-                  class="flex items-center justify-between py-2 border-t border-gray border-opacity-20 mt-4 pt-4"
-                >
-                  <dt class="text-lg">Total</dt>
-                  <dd class="text-lg">
-                    $<th:block th:text="${#numbers.formatInteger(checkout.total,1,'COMMA')}">446</th:block>
-                  </dd>
-                </div>
-              </dl>
+                  <div class="flex items-center justify-between py-2">
+                    <dt class="text-gray-500">Subtotal</dt>
+                    <dd id="checkout-subtotal">
+                      $<th:block
+                        th:text="${#numbers.formatInteger(checkout.subtotal,1,'COMMA')}"
+                        >446</th:block
+                      >
+                    </dd>
+                  </div>
+                  <div
+                    class="flex items-center justify-between py-2"
+                    th:if="${checkout.tax > 0}"
+                  >
+                    <dt class="text-gray-500">Taxes</dt>
+                    <dd>
+                      $<th:block
+                        th:text="${#numbers.formatInteger(checkout.tax,1,'COMMA')}"
+                        >446</th:block
+                      >
+                    </dd>
+                  </div>
+                  <div
+                    class="flex items-center justify-between py-2"
+                    th:if="${shippingDue > 0}"
+                  >
+                    <dt class="text-gray-500">Shipping</dt>
+                    <dd id="checkout-shipping">
+                      $<span
+                        data-summary="shipping"
+                        th:text="${#numbers.formatInteger(shippingDue,1,'COMMA')}"
+                        >446</span
+                      >
+                    </dd>
+                  </div>
+                  <div
+                    class="flex items-center justify-between py-2 border-t border-gray border-opacity-20 mt-4 pt-4"
+                  >
+                    <dt class="text-lg">Total</dt>
+                    <dd class="text-lg" id="checkout-total">
+                      $<span
+                        data-summary="total"
+                        th:text="${#numbers.formatInteger(due,1,'COMMA')}"
+                        >446</span
+                      >
+                    </dd>
+                  </div>
+                </dl>
+              </div>
             </div>
+          </div>
+          <!-- Existing form - make it span 3 columns -->
+          <div class="md:col-span-3 min-w-0">
+            <th:block th:insert="${template1}" />
           </div>
         </div>
       </div>
+      <script>
+        (function () {
+          var details = document.getElementById("summary-details");
+          var toggle = document.getElementById("summary-toggle");
+          toggle.setAttribute("aria-controls", "summary-items");
+          function expanded() {
+            toggle.setAttribute("aria-expanded", details.open);
+          }
+          details.addEventListener("toggle", expanded);
+          expanded();
+
+          // delivery step: keep Shipping and the totals in step with the selection
+          var base = Number(
+            document.getElementById("order-summary").dataset.base,
+          );
+          function update() {
+            var option = document.querySelector(
+              "#checkoutForm input[data-amount]:checked",
+            );
+            if (!option) return;
+            var amount = Number(option.dataset.amount);
+            document.querySelectorAll("[data-summary]").forEach(function (el) {
+              var value =
+                el.dataset.summary === "shipping" ? amount : base + amount;
+              el.textContent = value.toLocaleString("en-US");
+            });
+          }
+          document.addEventListener("change", update);
+          // back/forward navigation can restore a different radio without a change event
+          window.addEventListener("pageshow", update);
+        })();
+      </script>
     </section>
   </body>
 </html>
