@@ -19,14 +19,20 @@
 package com.amazon.sample.ui.web;
 
 import com.amazon.sample.ui.services.catalog.CatalogService;
+import com.amazon.sample.ui.services.catalog.model.ProductPage;
 import com.amazon.sample.ui.web.util.RequiresCommonAttributes;
+import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 @Controller
+@Slf4j
 @RequiresCommonAttributes
 public class HomeController {
 
@@ -46,9 +52,24 @@ public class HomeController {
 
   @GetMapping("/home")
   public String home(final Model model, final ServerHttpRequest request) {
+    // defer: the catalog client calls out eagerly, and home must render without it
+    model.addAttribute(
+      "tags",
+      Flux.defer(this.catalogService::getTags).onErrorResume(e -> {
+        log.warn("Could not load catalog tags", e);
+        return Flux.empty();
+      })
+    );
     model.addAttribute(
       "catalog",
-      this.catalogService.getProducts("", "", DEFAULT_PAGE, DEFAULT_SIZE)
+      Mono.defer(() ->
+        this.catalogService.getProducts("", "", DEFAULT_PAGE, DEFAULT_SIZE)
+      ).onErrorResume(e -> {
+        log.warn("Could not load popular products", e);
+        return Mono.just(
+          new ProductPage(DEFAULT_PAGE, DEFAULT_SIZE, 0, List.of())
+        );
+      })
     );
 
     return "home";

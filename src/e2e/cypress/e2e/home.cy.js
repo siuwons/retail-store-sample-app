@@ -40,3 +40,31 @@ describe("testing home page", () => {
     home.catalog().should("not.have.attr", "aria-current");
   });
 });
+
+describe("mobile home (375x760)", () => {
+  beforeEach(() => cy.viewport(375, 760));
+
+  it("shows a product, search and category chips on the first screen", () => {
+    home.visit();
+
+    cy.get(".product-price").first().then(($p) => {
+      expect($p[0].getBoundingClientRect().bottom).to.be.at.most(760);
+    });
+    cy.get("#home-categories a").should("have.length.greaterThan", 0);
+    cy.get("#home-categories a").each(($a) => {
+      expect($a[0].getBoundingClientRect().height).to.be.at.least(44);
+    });
+    cy.document().then((d) => {
+      expect(d.documentElement.scrollWidth).to.eq(d.documentElement.clientWidth);
+    });
+  });
+
+  it("searches the catalog by keyword", () => {
+    home.visit();
+    cy.get('label[for="home-keyword"]').should("exist");
+    cy.get("#home-keyword").type("shoe{enter}");
+
+    cy.url().should("include", "/catalog?keyword=shoe");
+    cy.contains("Showing results for").should("be.visible");
+  });
+});
