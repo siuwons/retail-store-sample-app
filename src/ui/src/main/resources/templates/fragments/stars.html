@@ -1,7 +1,18 @@
-<div th:fragment="stars" xmlns:th="http://www.thymeleaf.org">
-  <span class="bi bi-star-fill" style="color: lightgrey"></span>
-  <span class="bi bi-star-fill" style="color: lightgrey"></span>
-  <span class="bi bi-star-fill" style="color: lightgrey"></span>
-  <span class="bi bi-star-fill" style="color: lightgrey"></span>
-  <span class="bi bi-star-fill" style="color: lightgrey"></span>
+<div
+  th:fragment="stars (rating)"
+  xmlns:th="http://www.thymeleaf.org"
+>
+  <span class="text-sm text-gray-500 no-reviews" th:if="${rating == null}" th:text="#{product.noreviews}">No reviews yet</span>
+  <div
+    class="flex items-center"
+    role="img"
+    th:if="${rating != null}"
+    th:aria-label="#{product.rating(${rating})}"
+  >
+    <i
+      class="fas fa-star"
+      th:each="i : ${#numbers.sequence(1, 5)}"
+      th:classappend="${i <= rating} ? 'text-yellow-400' : 'text-gray-300'"
+    ></i>
+  </div>
 </div>

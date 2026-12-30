@@ -87,7 +87,7 @@
               <dl>
                 <dt class="text-gray-500">Amount due</dt>
                 <dd class="text-2xl mt-2 mb-4">
-                  $<th:block th:text="${checkout.total}">446</th:block>
+                  $<th:block th:text="${#numbers.formatInteger(checkout.total,1,'COMMA')}">446</th:block>
                 </dd>
               </dl>
 
@@ -97,7 +97,7 @@
                 <div class="flex items-center justify-between py-2">
                   <dt class="text-gray-500">Subtotal</dt>
                   <dd>
-                    $<th:block th:text="${checkout.subtotal}">446</th:block>
+                    $<th:block th:text="${#numbers.formatInteger(checkout.subtotal,1,'COMMA')}">446</th:block>
                   </dd>
                 </div>
                 <div
@@ -105,7 +105,7 @@
                   th:if="${checkout.tax > 0}"
                 >
                   <dt class="text-gray-500">Taxes</dt>
-                  <dd>$<th:block th:text="${checkout.tax}">446</th:block></dd>
+                  <dd>$<th:block th:text="${#numbers.formatInteger(checkout.tax,1,'COMMA')}">446</th:block></dd>
                 </div>
                 <div
                   class="flex items-center justify-between py-2"
@@ -113,7 +113,7 @@
                 >
                   <dt class="text-gray-500">Shipping</dt>
                   <dd>
-                    $<th:block th:text="${checkout.shipping}">446</th:block>
+                    $<th:block th:text="${#numbers.formatInteger(checkout.shipping,1,'COMMA')}">446</th:block>
                   </dd>
                 </div>
                 <div
@@ -121,7 +121,7 @@
                 >
                   <dt class="text-lg">Total</dt>
                   <dd class="text-lg">
-                    $<th:block th:text="${checkout.total}">446</th:block>
+                    $<th:block th:text="${#numbers.formatInteger(checkout.total,1,'COMMA')}">446</th:block>
                   </dd>
                 </div>
               </dl>

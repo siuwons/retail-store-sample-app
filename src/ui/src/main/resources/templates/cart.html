@@ -24,7 +24,7 @@
             >
               <img
                 src="https://via.placeholder.com/100"
-                alt="Product"
+                th:alt="${item.name}"
                 class="w-[100px] h-[100px] rounded"
                 th:src="@{/assets/img/products/{itemId}.jpg(itemId=${item.id})}"
               />
@@ -38,9 +38,9 @@
                 </p>
               </div>
               <div class="text-right">
-                <p>$<th:block th:text="${item.totalPrice}">299</th:block></p>
+                <p>$<th:block th:text="${#numbers.formatInteger(item.totalPrice,1,'COMMA')}">299</th:block></p>
                 <p class="text-sm text-gray-600">
-                  $<th:block class="item-price" th:text="${item.price}"
+                  $<th:block class="item-price" th:text="${#numbers.formatInteger(item.price,1,'COMMA')}"
                     >299</th:block
                   >
                   each
@@ -68,7 +68,7 @@
                   </p>
                 </div>
                 <p class="text-xl cart-subtotal">
-                  $<th:block th:text="${fullCart.subtotal}">446</th:block>
+                  $<th:block th:text="${#numbers.formatInteger(fullCart.subtotal,1,'COMMA')}">446</th:block>
                 </p>
               </div>
 

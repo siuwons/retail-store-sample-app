@@ -5,12 +5,32 @@
 >
   <body>
     <section class="max-w-4xl mx-auto px-4 py-8">
+      <nav aria-label="Breadcrumb" class="mb-4 text-sm text-gray-500">
+        <ol class="flex flex-wrap items-center gap-x-2" id="breadcrumb">
+          <li><a class="hover:text-primary-500" th:href="@{/}" th:text="#{nav.home}">Home</a></li>
+          <li aria-hidden="true">&gt;</li>
+          <li><a class="hover:text-primary-500" th:href="@{/catalog}" th:text="#{nav.catalog}">Gadget Repository</a></li>
+          <th:block th:if="${!#lists.isEmpty(item.tags)}">
+            <li aria-hidden="true">&gt;</li>
+            <li>
+              <a
+                class="hover:text-primary-500"
+                th:href="@{/catalog(page=1,tag=${item.tags[0].name})}"
+                th:text="${item.tags[0].displayName}"
+                >Category</a
+              >
+            </li>
+          </th:block>
+          <li aria-hidden="true">&gt;</li>
+          <li aria-current="page" class="text-gray-800 break-words" th:text="${item.name}">Product</li>
+        </ol>
+      </nav>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
         <!-- Product Image -->
         <div class="bg-white rounded-lg py-4">
           <img
             src="https://via.placeholder.com/300"
-            alt="Product Name"
+            th:alt="${item.name}"
             class="w-fit h-fit rounded-lg"
             th:src="@{/assets/img/products/{itemId}.jpg(itemId=${item.id})}"
           />
@@ -39,24 +59,14 @@
               </span>
               <!-- Rating Display -->
               <div class="flex items-center space-x-1">
-                <div
-                  class="flex items-center"
-                  role="img"
-                  aria-label="0 out of 5 stars"
-                >
-                  <i class="fas fa-star text-gray-300"></i>
-                  <i class="fas fa-star text-gray-300"></i>
-                  <i class="fas fa-star text-gray-300"></i>
-                  <i class="fas fa-star text-gray-300"></i>
-                  <i class="fas fa-star text-gray-300"></i>
-                </div>
+                <div th:replace="~{fragments/stars :: stars(null)}"></div>
               </div>
             </div>
           </div>
 
           <!-- Price -->
-          <div class="text-xl text-gray-500">
-            $<th:block th:text="${item.price}">124.00</th:block>
+          <div class="text-xl text-gray-500" id="product-price">
+            $<th:block th:text="${#numbers.formatInteger(item.price,1,'COMMA')}">124</th:block>
           </div>
 
           <!-- Description -->
@@ -99,6 +109,10 @@
                     <i class="fas fa-plus text-sm"></i>
                   </button>
                 </div>
+                <div class="text-gray-700" id="line-total-wrapper">
+                  <span th:text="#{product.total}">Total</span>:
+                  <span id="line-total" class="font-semibold" th:attr="data-unit-price=${item.price}">$<th:block th:text="${#numbers.formatInteger(item.price,1,'COMMA')}">124</th:block></span>
+                </div>
               </div>
 
               <!-- Add to Cart Button -->
@@ -139,6 +153,11 @@
 
                 quantityElement.textContent = currentQuantity;
                 quantityInput.value = currentQuantity;
+
+                const lineTotal = document.getElementById("line-total");
+                const unit = parseInt(lineTotal.dataset.unitPrice);
+                lineTotal.textContent =
+                  "$" + (unit * currentQuantity).toLocaleString("en-US");
               }
             </script>
           </div>

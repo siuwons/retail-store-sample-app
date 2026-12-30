@@ -40,7 +40,7 @@
                 >
               </div>
               <span class="ml-auto text-sm font-medium text-gray-900"
-                >$<th:block th:text="${option.amount}">7</th:block></span
+                >$<th:block th:text="${#numbers.formatInteger(option.amount,1,'COMMA')}">7</th:block></span
               >
             </div>
             <div
